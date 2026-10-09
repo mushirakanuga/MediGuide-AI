@@ -1,0 +1,218 @@
+/*
+ * MediGuide AI — Design Token System
+ * ─────────────────────────────────────────────────────────────────────────────
+ * All visual decisions live here as CSS custom properties.
+ * Import this file first so tokens are available everywhere.
+ *
+ * Contents:
+ *   1. Colors (brand, surface, text, border, semantic, focus)
+ *   2. Typography (families, scale, weights, line-heights, tracking)
+ *   3. Spacing scale
+ *   4. Layout (containers, section padding)
+ *   5. Border radius
+ *   6. Borders
+ *   7. Shadows
+ *   8. Transitions
+ *   9. Z-index layers
+ */
+
+:root {
+
+  /* ── 1. Colors ─────────────────────────────────────────────────────────── */
+
+  /* Brand */
+  --color-primary:         #145A43;
+  --color-primary-hover:   #0F4232;
+  --color-primary-active:  #0C3628;
+  --color-primary-light:   #E5F4EC;
+  --color-primary-lighter: #F0FAF4;
+
+  /* Backgrounds */
+  --color-bg:              #F7FAF8;
+  --color-bg-alt:          #FFFFFF;
+
+  /* Surfaces */
+  --color-surface:         #FFFFFF;
+  --color-surface-raised:  #FAFCFB;
+  --color-surface-overlay: rgba(255, 255, 255, 0.96);
+
+  /* Text */
+  --color-text:            #1A2B23;
+  --color-text-secondary:  #3D5849;
+  --color-text-muted:      #6B8577;
+  --color-text-on-primary: #FFFFFF;
+  --color-text-on-dark:    rgba(255, 255, 255, 0.9);
+  --color-text-on-dark-muted: rgba(255, 255, 255, 0.65);
+
+  /* Borders */
+  --color-border:          #D1E4D9;
+  --color-border-strong:   #A8C9B7;
+  --color-border-subtle:   #E8F2EC;
+
+  /* Dark surface (footer, dark CTA) */
+  --color-dark:            #1A2B23;
+  --color-dark-surface:    #21352A;
+
+  /* Focus */
+  --color-focus-ring:      #145A43;
+  --focus-ring:            0 0 0 3px rgba(20, 90, 67, 0.35);
+
+  /* Semantic — success */
+  --color-success:         #145A43;
+  --color-success-bg:      #E5F4EC;
+  --color-success-text:    #0F4232;
+
+  /* Semantic — warning */
+  --color-warning:         #92600A;
+  --color-warning-bg:      #FEF3C7;
+  --color-warning-text:    #78500A;
+
+  /* Semantic — error */
+  --color-error:           #991B1B;
+  --color-error-bg:        #FEE2E2;
+  --color-error-text:      #7F1D1D;
+
+  /* Semantic — info */
+  --color-info:            #1E40AF;
+  --color-info-bg:         #DBEAFE;
+  --color-info-text:       #1E3A8A;
+
+  /* Status indicator colors (used in sample report) */
+  --color-status-normal:   #145A43;
+  --color-status-low:      #92600A;
+  --color-status-high:     #991B1B;
+  --color-status-normal-bg: #E5F4EC;
+  --color-status-low-bg:   #FEF3C7;
+  --color-status-high-bg:  #FEE2E2;
+
+
+  /* ── 2. Typography ─────────────────────────────────────────────────────── */
+
+  --font-family-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
+                      'Segoe UI', Helvetica, Arial, sans-serif;
+
+  /* Scale */
+  --font-size-xs:   0.75rem;    /* 12px */
+  --font-size-sm:   0.8125rem;  /* 13px */
+  --font-size-base: 0.9375rem;  /* 15px */
+  --font-size-md:   1rem;       /* 16px */
+  --font-size-lg:   1.0625rem;  /* 17px */
+  --font-size-xl:   1.125rem;   /* 18px */
+  --font-size-2xl:  1.25rem;    /* 20px */
+  --font-size-3xl:  1.5rem;     /* 24px */
+  --font-size-4xl:  1.875rem;   /* 30px */
+  --font-size-5xl:  2.25rem;    /* 36px */
+  --font-size-6xl:  2.75rem;    /* 44px */
+  --font-size-7xl:  3.5rem;     /* 56px */
+
+  /* Weights */
+  --font-weight-normal:   400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+
+  /* Line heights */
+  --line-height-none:    1;
+  --line-height-tight:   1.2;
+  --line-height-snug:    1.35;
+  --line-height-normal:  1.6;
+  --line-height-relaxed: 1.75;
+
+  /* Letter spacing */
+  --tracking-tight:  -0.025em;
+  --tracking-normal:  0em;
+  --tracking-wide:    0.05em;
+  --tracking-wider:   0.08em;
+  --tracking-widest:  0.12em;
+
+  /* Readable max-width for body copy */
+  --prose-width: 62ch;
+
+
+  /* ── 3. Spacing ────────────────────────────────────────────────────────── */
+
+  --space-1:   0.25rem;   /*  4px */
+  --space-2:   0.5rem;    /*  8px */
+  --space-3:   0.75rem;   /* 12px */
+  --space-4:   1rem;      /* 16px */
+  --space-5:   1.25rem;   /* 20px */
+  --space-6:   1.5rem;    /* 24px */
+  --space-7:   1.75rem;   /* 28px */
+  --space-8:   2rem;      /* 32px */
+  --space-10:  2.5rem;    /* 40px */
+  --space-12:  3rem;      /* 48px */
+  --space-14:  3.5rem;    /* 56px */
+  --space-16:  4rem;      /* 64px */
+  --space-20:  5rem;      /* 80px */
+  --space-24:  6rem;      /* 96px */
+  --space-32:  8rem;      /* 128px */
+
+
+  /* ── 4. Layout ─────────────────────────────────────────────────────────── */
+
+  --container-max:      1200px;
+  --container-narrow:   760px;
+  --container-padding:  1.5rem;   /* 24px sides */
+
+  /* Section vertical padding */
+  --section-y:          6rem;     /* 96px desktop */
+  --section-y-sm:       4rem;     /* 64px mobile */
+
+
+  /* ── 5. Border Radius ──────────────────────────────────────────────────── */
+
+  --radius-xs:  3px;
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  14px;
+  --radius-xl:  20px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+
+
+  /* ── 6. Borders ────────────────────────────────────────────────────────── */
+
+  --border:        1px solid var(--color-border);
+  --border-strong: 1px solid var(--color-border-strong);
+  --border-subtle: 1px solid var(--color-border-subtle);
+
+
+  /* ── 7. Shadows ────────────────────────────────────────────────────────── */
+
+  --shadow-xs:  0 1px 2px  rgba(20, 90, 67, 0.04);
+  --shadow-sm:  0 2px 6px  rgba(20, 90, 67, 0.06);
+  --shadow-md:  0 4px 16px rgba(20, 90, 67, 0.08);
+  --shadow-lg:  0 8px 28px rgba(20, 90, 67, 0.10);
+  --shadow-xl:  0 16px 48px rgba(20, 90, 67, 0.12);
+  --shadow-2xl: 0 24px 64px rgba(20, 90, 67, 0.14);
+
+
+  /* ── 8. Transitions ────────────────────────────────────────────────────── */
+
+  --transition-fast:   120ms ease;
+  --transition-base:   200ms ease;
+  --transition-slow:   300ms ease;
+  --transition-colors: color var(--transition-base),
+                       background-color var(--transition-base),
+                       border-color var(--transition-base);
+
+
+  /* ── 9. Z-index Layers ─────────────────────────────────────────────────── */
+
+  --z-base:     0;
+  --z-raised:   10;
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-overlay:  300;
+  --z-modal:    400;
+
+}
+
+/* ── Reduced-motion: disable transitions globally ───────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast:   0ms;
+    --transition-base:   0ms;
+    --transition-slow:   0ms;
+  }
+}

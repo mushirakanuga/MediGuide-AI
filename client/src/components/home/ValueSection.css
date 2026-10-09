@@ -1,0 +1,103 @@
+/* ── Value Section ───────────────────────────────────────────────────────── */
+
+.value-section {
+  background-color: var(--color-bg-alt);
+  padding-block: var(--section-y);
+  border-bottom: var(--border-subtle);
+}
+
+.value-section__inner {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: var(--space-16);
+  align-items: start;
+}
+
+/* ── Header (left) ───────────────────────────────────────────────────────── */
+.value-section__header {
+  position: sticky;
+  top: calc(64px + var(--space-8)); /* 64px navbar height + offset */
+}
+
+.value-section__heading {
+  margin-block: var(--space-4) var(--space-5);
+}
+
+.value-section__intro {
+  max-width: 36ch;
+}
+
+/* ── Benefit list (right) ────────────────────────────────────────────────── */
+.value-section__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── Individual benefit ──────────────────────────────────────────────────── */
+.value-benefit {
+  display: flex;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  border: var(--border);
+  background: var(--color-surface);
+  transition: box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.value-benefit:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-strong);
+}
+
+.value-benefit__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.value-benefit__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.value-benefit__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  line-height: var(--line-height-snug);
+}
+
+.value-benefit__body {
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .value-section__inner {
+    grid-template-columns: 1fr;
+    gap: var(--space-10);
+  }
+
+  .value-section__header {
+    position: static;
+  }
+
+  .value-section__intro {
+    max-width: var(--prose-width);
+  }
+
+  .value-section {
+    padding-block: var(--section-y-sm);
+  }
+}

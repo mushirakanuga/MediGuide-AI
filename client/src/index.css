@@ -1,0 +1,8 @@
+/*
+ * MediGuide AI — index.css
+ * Entry point for all styles. Import order matters:
+ *  1. tokens.css — CSS custom properties
+ *  2. global.css — reset, base, and shared utilities
+ */
+@import './styles/tokens.css';
+@import './styles/global.css';

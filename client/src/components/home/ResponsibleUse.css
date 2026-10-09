@@ -1,0 +1,98 @@
+/* ── Responsible Use ───────────────────────────────────────────────────── */
+
+.responsible-use {
+  background-color: var(--color-bg);
+  padding-block: var(--section-y);
+  border-bottom: var(--border-subtle);
+}
+
+.responsible-use__banner {
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-xl);
+  padding: var(--space-12) var(--space-10);
+  box-shadow: var(--shadow-sm);
+}
+
+.responsible-use__header {
+  margin-bottom: var(--space-10);
+  max-width: 680px;
+}
+
+.responsible-use__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  margin-bottom: var(--space-4);
+}
+
+.responsible-use__heading {
+  margin-bottom: var(--space-3);
+}
+
+.responsible-use__subtext {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+.responsible-use__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8);
+}
+
+.responsible-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.responsible-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-lighter);
+  color: var(--color-primary);
+  margin-bottom: var(--space-4);
+}
+
+.responsible-card__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.responsible-card__desc {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .responsible-use__grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .responsible-use__banner {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .responsible-use {
+    padding-block: var(--section-y-sm);
+  }
+}

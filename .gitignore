@@ -1,0 +1,55 @@
+# ─── Node ───────────────────────────────────────────────────────────────────
+node_modules/
+
+# ─── Environment files (NEVER commit real secrets) ──────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ─── Build output ───────────────────────────────────────────────────────────
+dist/
+build/
+
+# ─── Logs ───────────────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+
+# ─── Uploaded files (future feature) ────────────────────────────────────────
+uploads/
+
+# ─── OS / editor artifacts ──────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Additional environment-file protection
+.env.*
+!.env.example
+
+# Private data and local databases
+private-reports/
+medical-reports/
+*.sqlite
+*.sqlite3
+*.db
+
+# Uploaded files in project subfolders
+client/uploads/
+server/uploads/
+
+# Build, test, and coverage output
+coverage/
+.nyc_output/
+
+# Additional logs
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
