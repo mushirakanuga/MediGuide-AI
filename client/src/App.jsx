@@ -1,15 +1,20 @@
 /**
  * MediGuide AI — App.jsx
  *
- * Root component. Provides the React Router context to the entire app.
- * All routing is defined in router.jsx.
+ * Root application component. Provides AuthProvider and React Router contexts.
  */
 
-import { RouterProvider } from 'react-router-dom'
-import { router } from './router'
+import React from 'react';
+import { RouterProvider } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { router } from './router';
 
 function App() {
-  return <RouterProvider router={router} />
+  return (
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
+  );
 }
 
-export default App
+export default App;

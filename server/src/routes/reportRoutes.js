@@ -1,0 +1,36 @@
+/**
+ * MediGuide AI — Report Routes
+ *
+ * Defines routes for uploading, listing, viewing, downloading, and deleting medical reports.
+ *
+ * All endpoints require valid JWT authentication via `requireAuth`.
+ */
+
+import express from 'express';
+import {
+  uploadReport,
+  getUserReports,
+  getReportById,
+  getReportDownloadUrl,
+  deleteReport,
+} from '../controllers/reportController.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
+import { uploadReportMiddleware } from '../middleware/uploadMiddleware.js';
+
+const router = express.Router();
+
+// Enforce authentication on all report endpoints
+router.use(requireAuth);
+
+// Direct multipart upload endpoint
+router.post('/upload', uploadReportMiddleware.single('file'), uploadReport);
+
+// Report collection listing
+router.get('/', getUserReports);
+
+// Individual report operations
+router.get('/:id', getReportById);
+router.get('/:id/download-url', getReportDownloadUrl);
+router.delete('/:id', deleteReport);
+
+export default router;

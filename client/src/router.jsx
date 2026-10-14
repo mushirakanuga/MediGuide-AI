@@ -1,23 +1,18 @@
 /**
  * MediGuide AI — Router
  *
- * Defines all client-side routes using React Router's data router API.
- *
- * Stage 1 routes:
- *  /          → PublicLayout > HomePage
- *  *          → PublicLayout > NotFoundPage (404)
- *
- * Future stages will add:
- *  /login     → PublicLayout > LoginPage
- *  /register  → PublicLayout > RegisterPage
- *  /dashboard → UserLayout  > DashboardPage  (protected)
- *  /admin/*   → AdminLayout > Admin pages    (protected)
+ * Defines all client-side routes using React Router data router API.
  */
 
-import { createBrowserRouter } from 'react-router-dom'
-import PublicLayout from './components/layout/PublicLayout'
-import HomePage from './pages/public/HomePage'
-import NotFoundPage from './pages/public/NotFoundPage'
+import React from 'react';
+import { createBrowserRouter } from 'react-router-dom';
+import PublicLayout from './components/layout/PublicLayout';
+import HomePage from './pages/public/HomePage';
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+import DashboardPage from './pages/dashboard/DashboardPage';
+import NotFoundPage from './pages/public/NotFoundPage';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 
 export const router = createBrowserRouter([
   {
@@ -25,7 +20,19 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: '*',   element: <NotFoundPage /> },
+      { path: 'login', element: <LoginPage /> },
+      { path: 'register', element: <RegisterPage /> },
+      {
+        path: 'dashboard',
+        element: (
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
-])
+]);
+
+export default router;

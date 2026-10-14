@@ -1,0 +1,12 @@
+{
+  "name": "mediguide-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MediGuide AI — Privacy-conscious health-report prototype",
+  "scripts": {
+    "dev": "npm --prefix client run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "test": "npm --prefix server test"
+  }
+}

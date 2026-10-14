@@ -5,7 +5,14 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "test:user": "node src/test/test-user-model.js",
+    "test:report": "node src/test/test-report-model.js",
+    "test:chat": "node src/test/test-chat-auth.js",
+    "test:deletion": "node src/test/test-deletion-service.js",
+    "test:auth": "node src/test/test-auth-api.js",
+    "test:report-api": "node src/test/test-report-api.js",
+    "test": "node src/test/test-user-model.js && node src/test/test-report-model.js && node src/test/test-chat-auth.js && node src/test/test-deletion-service.js && node src/test/test-auth-api.js && node src/test/test-report-api.js"
   },
   "keywords": [
     "mediguide",
@@ -16,9 +23,15 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.6",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.2",
+    "multer": "^2.4.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

@@ -1,0 +1,204 @@
+/*
+ * MediGuide AI — Authentication Pages (Login & Register) Styles
+ */
+
+.auth-wrapper {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  background: radial-gradient(circle at 50% 20%, rgba(20, 90, 67, 0.06), transparent 70%),
+              var(--color-bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #d1e4d9);
+  border-radius: var(--radius-xl, 16px);
+  padding: 2.5rem 2rem;
+  box-shadow: 0 10px 25px -5px rgba(20, 90, 67, 0.08), 0 8px 10px -6px rgba(20, 90, 67, 0.04);
+  position: relative;
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: var(--color-primary-light, #e5f4ec);
+  color: var(--color-primary, #145a43);
+  margin-bottom: 1rem;
+}
+
+.auth-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text, #1a2b23);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.auth-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary, #3d5849);
+  line-height: 1.4;
+}
+
+.auth-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.35;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text, #1a2b23);
+}
+
+.form-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--color-text, #1a2b23);
+  background-color: var(--color-surface, #ffffff);
+  border: 1.5px solid var(--color-border, #d1e4d9);
+  border-radius: var(--radius-md, 8px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--color-primary, #145a43);
+  box-shadow: 0 0 0 3px rgba(20, 90, 67, 0.15);
+}
+
+.form-input.has-error {
+  border-color: #ef4444;
+}
+
+.form-toggle-btn {
+  position: absolute;
+  right: 0.85rem;
+  background: none;
+  border: none;
+  color: var(--color-text-muted, #6b8577);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: 4px;
+}
+
+.form-toggle-btn:hover {
+  color: var(--color-text, #1a2b23);
+}
+
+.field-error-text {
+  font-size: 0.8rem;
+  color: #dc2626;
+  margin-top: 0.2rem;
+}
+
+.password-requirements {
+  background-color: var(--color-primary-lighter, #f0faf4);
+  border: 1px solid var(--color-border-subtle, #e8f2ec);
+  border-radius: var(--radius-md, 8px);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #3d5849);
+}
+
+.password-requirements-title {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.req-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.req-item.valid {
+  color: #15803d;
+  font-weight: 500;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: var(--radius-md, 8px);
+  margin-top: 0.5rem;
+  cursor: pointer;
+  border: none;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border-subtle, #e8f2ec);
+  font-size: 0.9rem;
+  color: var(--color-text-secondary, #3d5849);
+}
+
+.auth-footer a {
+  font-weight: 600;
+  color: var(--color-primary, #145a43);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-disclaimer-notice {
+  margin-top: 1.25rem;
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #6b8577);
+  text-align: center;
+  line-height: 1.35;
+}

@@ -1,87 +1,84 @@
 /**
  * MediGuide AI — Navbar
  *
- * Sticky public navigation header.
- *
- * Features:
- *  - Brand wordmark with icon
- *  - Desktop anchor links (scroll to page sections)
- *  - Single primary CTA
- *  - Mobile hamburger menu with disclosure pattern
- *  - Escape-to-close and outside-click-to-close
- *  - Correct aria-expanded semantics
- *  - Scrolled shadow state via scroll listener
- *  - No dead links — all links are section anchors on the homepage
+ * Sticky public navigation header with reactive authentication awareness.
+ * Shows login/register links for guests and dashboard/sign-out for authenticated users.
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Stethoscope, Menu, X } from 'lucide-react'
-import './Navbar.css'
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Stethoscope, Menu, X, User } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import './Navbar.css';
 
-// Navigation links — all are same-page section anchors in Stage 1.
-// Replace with <Link to="/page"> when those pages are implemented.
 const NAV_LINKS = [
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Features',     href: '/#features'     },
-  { label: 'FAQ',          href: '/#faq'           },
-]
+  { label: 'Features', href: '/#features' },
+  { label: 'FAQ', href: '/#faq' },
+];
 
 export default function Navbar() {
-  const [isOpen,     setIsOpen]     = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
-  const navRef    = useRef(null)
-  const toggleRef = useRef(null)
-  const location  = useLocation()
+  const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const navRef = useRef(null);
+  const toggleRef = useRef(null);
+  const location = useLocation();
+
+  const { isAuthenticated, user, logout } = useAuth();
 
   // Close mobile menu when route changes
   useEffect(() => {
-    setIsOpen(false)
-  }, [location.pathname])
+    setIsOpen(false);
+  }, [location.pathname]);
 
   // Scrolled state — adds shadow
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 8)
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+    const handleScroll = () => setIsScrolled(window.scrollY > 8);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Close on Escape
-  const handleKeyDown = useCallback((e) => {
-    if (e.key === 'Escape' && isOpen) {
-      setIsOpen(false)
-      toggleRef.current?.focus()
-    }
-  }, [isOpen])
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+        toggleRef.current?.focus();
+      }
+    },
+    [isOpen]
+  );
 
   useEffect(() => {
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [handleKeyDown])
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [handleKeyDown]);
 
   // Close on outside click
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen) return;
     const handleOutside = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
-        setIsOpen(false)
+        setIsOpen(false);
       }
-    }
-    document.addEventListener('mousedown', handleOutside)
-    document.addEventListener('touchstart', handleOutside, { passive: true })
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside, { passive: true });
     return () => {
-      document.removeEventListener('mousedown', handleOutside)
-      document.removeEventListener('touchstart', handleOutside)
-    }
-  }, [isOpen])
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, [isOpen]);
 
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [isOpen])
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
-  const handleNavLinkClick = () => setIsOpen(false)
+  const handleNavLinkClick = () => setIsOpen(false);
 
   return (
     <header
@@ -90,7 +87,6 @@ export default function Navbar() {
       role="banner"
     >
       <div className="navbar__inner container">
-
         {/* ── Brand wordmark ───────────────────────────────────────────── */}
         <Link to="/" className="navbar__brand" aria-label="MediGuide AI — home">
           <span className="navbar__brand-icon" aria-hidden="true">
@@ -109,18 +105,46 @@ export default function Navbar() {
                 </a>
               </li>
             ))}
+            {isAuthenticated && (
+              <li>
+                <Link to="/dashboard" className="navbar__link" style={{ fontWeight: 600 }}>
+                  Dashboard
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
 
-        {/* ── Desktop CTA ──────────────────────────────────────────────── */}
-        <div className="navbar__actions">
-          <a
-            href="/#get-started"
-            className="btn btn-primary btn--sm"
-            id="nav-cta"
-          >
-            Get started
-          </a>
+        {/* ── Desktop Actions (Auth-aware) ─────────────────────────────── */}
+        <div className="navbar__actions" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          {isAuthenticated ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="btn btn-secondary btn--sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+              >
+                <User size={15} />
+                <span>{user?.displayName || 'Dashboard'}</span>
+              </Link>
+              <button
+                type="button"
+                className="btn btn-text btn--sm"
+                onClick={logout}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-text btn--sm">
+                Sign in
+              </Link>
+              <Link to="/register" className="btn btn-primary btn--sm" id="nav-cta">
+                Get started
+              </Link>
+            </>
+          )}
         </div>
 
         {/* ── Mobile menu toggle ───────────────────────────────────────── */}
@@ -133,10 +157,11 @@ export default function Navbar() {
           aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
           onClick={() => setIsOpen((prev) => !prev)}
         >
-          {isOpen
-            ? <X size={22} strokeWidth={2} aria-hidden="true" />
-            : <Menu size={22} strokeWidth={2} aria-hidden="true" />
-          }
+          {isOpen ? (
+            <X size={22} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Menu size={22} strokeWidth={2} aria-hidden="true" />
+          )}
         </button>
       </div>
 
@@ -162,17 +187,68 @@ export default function Navbar() {
                 </a>
               </li>
             ))}
+            {isAuthenticated && (
+              <li>
+                <Link
+                  to="/dashboard"
+                  className="navbar__mobile-link"
+                  onClick={handleNavLinkClick}
+                  tabIndex={isOpen ? 0 : -1}
+                  style={{ fontWeight: 600 }}
+                >
+                  Dashboard
+                </Link>
+              </li>
+            )}
           </ul>
-          <a
-            href="/#get-started"
-            className="btn btn-primary navbar__mobile-cta"
-            onClick={handleNavLinkClick}
-            tabIndex={isOpen ? 0 : -1}
-          >
-            Get started
-          </a>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className="btn btn-secondary navbar__mobile-cta"
+                  onClick={handleNavLinkClick}
+                  tabIndex={isOpen ? 0 : -1}
+                >
+                  My Dashboard ({user?.email})
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-text"
+                  onClick={() => {
+                    logout();
+                    setIsOpen(false);
+                  }}
+                  tabIndex={isOpen ? 0 : -1}
+                  style={{ textAlign: 'center' }}
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="btn btn-secondary navbar__mobile-cta"
+                  onClick={handleNavLinkClick}
+                  tabIndex={isOpen ? 0 : -1}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="btn btn-primary navbar__mobile-cta"
+                  onClick={handleNavLinkClick}
+                  tabIndex={isOpen ? 0 : -1}
+                >
+                  Get started
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </header>
-  )
+  );
 }

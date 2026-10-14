@@ -20,26 +20,81 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { connectDB } from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 
-// Allow requests from our React dev server.
-// In production, replace the origin with your real frontend URL.
+// Allow requests from our React dev server with credentials for HttpOnly cookies.
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  process.env.CLIENT_ORIGIN,
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, or same-origin)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, true); // Dev permissive fallback
+    },
+    credentials: true, // Enables sending/receiving cookies across origins
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
 
-// Parse JSON bodies (needed for POST / PUT requests later)
+// Parse cookies from incoming requests
+app.use(cookieParser());
+
+// Parse JSON bodies (needed for POST / PUT requests)
 app.use(express.json());
 
 // ── Routes ────────────────────────────────────────────────────────────────────
+
+// Mount Authentication routes (/api/auth/register, /api/auth/login, /api/auth/me, /api/auth/logout)
+app.use('/api/auth', authRoutes);
+
+// Mount Report routes (/api/reports/upload, /api/reports, /api/reports/:id, etc.)
+app.use('/api/reports', reportRoutes);
+
+/**
+ * GET /
+ * Root server welcome endpoint
+ */
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    name: 'MediGuide AI API',
+    message: 'Backend server is active and running',
+    version: '1.0.0',
+    documentation: {
+      healthCheck: '/api/health',
+      reports: '/api/reports',
+      chats: '/api/chats',
+    },
+  });
+});
+
+/**
+ * GET /api
+ * API Index endpoint
+ */
+app.get('/api', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    message: 'MediGuide AI API v1 root',
+    healthCheck: '/api/health',
+  });
+});
 
 /**
  * GET /api/health
@@ -63,9 +118,23 @@ app.use((_req, res) => {
   });
 });
 
-// ── Start listening ───────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`✅  MediGuide AI server running on http://localhost:${PORT}`);
-  console.log(`   Health check → http://localhost:${PORT}/api/health`);
-  console.log(`   Environment  → ${process.env.NODE_ENV || 'development'}`);
-});
+// ── Start server & Database connection ─────────────────────────────────────────
+const startServer = async () => {
+  if (process.env.MONGODB_URI && !process.env.MONGODB_URI.includes('<DB_USER>')) {
+    try {
+      await connectDB();
+    } catch (err) {
+      console.error('❌  Failed to connect to MongoDB Atlas during server startup:', err.message);
+    }
+  } else {
+    console.log('ℹ️  [Database] MONGODB_URI not configured in .env. Running server without database connection.');
+  }
+
+  app.listen(PORT, () => {
+    console.log(`✅  MediGuide AI server running on http://localhost:${PORT}`);
+    console.log(`   Health check → http://localhost:${PORT}/api/health`);
+    console.log(`   Environment  → ${process.env.NODE_ENV || 'development'}`);
+  });
+};
+
+startServer();
