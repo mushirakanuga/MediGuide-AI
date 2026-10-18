@@ -17,13 +17,22 @@
  *  - Gemini AI integration
  */
 
-import 'dotenv/config';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config(); // Fallback to process.cwd()
+
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -65,6 +74,9 @@ app.use('/api/auth', authRoutes);
 
 // Mount Report routes (/api/reports/upload, /api/reports, /api/reports/:id, etc.)
 app.use('/api/reports', reportRoutes);
+
+// Mount Chat routes (/api/chats, /api/chats/:id)
+app.use('/api/chats', chatRoutes);
 
 /**
  * GET /

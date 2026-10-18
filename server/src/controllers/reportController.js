@@ -12,6 +12,7 @@
 import reportService from '../services/reportService.js';
 import deletionService from '../services/deletionService.js';
 import storageService from '../services/storageService.js';
+import geminiService from '../services/geminiService.js';
 import Report from '../models/Report.js';
 
 /**
@@ -29,7 +30,7 @@ export const uploadReport = async (req, res) => {
       });
     }
 
-    const { originalname, mimetype, size } = req.file;
+    const { originalname, mimetype, size, buffer } = req.file;
 
     // 1. Initialize upload metadata & storage details
     const initResult = await reportService.initializeReportUpload({
@@ -39,10 +40,43 @@ export const uploadReport = async (req, res) => {
       sizeBytes: size,
     });
 
+    let finalReport = initResult.report;
+
+    // 2. Perform multimodal extraction & educational explanation via Gemini if buffer available
+    if (buffer) {
+      try {
+        const extraction = await geminiService.extractAndExplainDocument({
+          fileBuffer: buffer,
+          mimeType: mimetype,
+          originalFilename: originalname,
+        });
+
+        if (extraction) {
+          finalReport = await reportService.updateReportWithAiData({
+            reportId: initResult.report._id,
+            authenticatedUserId,
+            extractedData: {
+              summary: extraction.summary,
+              findings: extraction.findings,
+              values: extraction.values,
+            },
+            educationalExplanation: extraction.educationalExplanation,
+            aiMetadata: {
+              extractionModel: extraction.modelUsed || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+              explanationModel: extraction.modelUsed || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+            },
+            processingStatus: 'completed',
+          });
+        }
+      } catch (aiErr) {
+        console.warn('⚠️  Non-fatal AI extraction notice during report upload:', aiErr.message);
+      }
+    }
+
     res.status(201).json({
       success: true,
       message: 'Report uploaded and registered successfully.',
-      report: initResult.report,
+      report: finalReport,
       uploadUrl: initResult.uploadUrl,
     });
   } catch (error) {

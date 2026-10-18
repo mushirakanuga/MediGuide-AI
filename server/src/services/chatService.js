@@ -5,8 +5,10 @@
  * prior to association and scoping all mutations to the authenticated user.
  */
 
+import mongoose from 'mongoose';
 import ChatHistory from '../models/ChatHistory.js';
 import { assertReportBelongsToUser } from './authOwnershipService.js';
+import { inMemoryChats } from '../config/memoryStore.js';
 
 export class ChatService {
   /**
@@ -38,11 +40,63 @@ export class ChatService {
       });
     }
 
+    if (mongoose.connection.readyState !== 1) {
+      const mockChat = {
+        _id: 'chat_' + Date.now(),
+        userId: authenticatedUserId,
+        reportId: reportId ? reportId.toString() : null,
+        messages,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      inMemoryChats.set(mockChat._id, mockChat);
+      return mockChat;
+    }
+
     const chat = await ChatHistory.create({
       userId: authenticatedUserId,
       reportId: reportId || null,
       messages,
     });
+
+    return chat;
+  }
+
+  /**
+   * Find existing conversation for report or create a new session
+   *
+   * @param {Object} params
+   * @param {string} params.authenticatedUserId
+   * @param {string} params.reportId
+   * @returns {Promise<Object>}
+   */
+  async getOrCreateReportChat({ authenticatedUserId, reportId }) {
+    if (!authenticatedUserId || !reportId) {
+      throw new Error('Both authenticatedUserId and reportId are required.');
+    }
+
+    await assertReportBelongsToUser(reportId, authenticatedUserId);
+
+    if (mongoose.connection.readyState !== 1) {
+      const existing = Array.from(inMemoryChats.values()).find(
+        (c) => c.userId === authenticatedUserId && c.reportId === reportId.toString()
+      );
+      if (existing) return existing;
+      return this.createChat({ authenticatedUserId, reportId });
+    }
+
+    let chat = await ChatHistory.findOne({
+      userId: authenticatedUserId,
+      reportId,
+    });
+
+    if (!chat) {
+      chat = await ChatHistory.create({
+        userId: authenticatedUserId,
+        reportId,
+        messages: [],
+      });
+    }
 
     return chat;
   }
@@ -60,6 +114,24 @@ export class ChatService {
   async appendMessage({ chatId, authenticatedUserId, role, content }) {
     if (!chatId || !authenticatedUserId) {
       throw new Error('Both chatId and authenticatedUserId are required.');
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      const chat = inMemoryChats.get(chatId.toString());
+      if (!chat || chat.userId?.toString() !== authenticatedUserId?.toString()) {
+        const error = new Error('Conversation not found or access denied.');
+        error.statusCode = 404;
+        throw error;
+      }
+      const newMsg = {
+        role,
+        content,
+        createdAt: new Date().toISOString(),
+      };
+      chat.messages.push(newMsg);
+      chat.updatedAt = new Date().toISOString();
+      inMemoryChats.set(chatId.toString(), chat);
+      return chat;
     }
 
     // ATOMIC SCOPED UPDATE:
@@ -96,6 +168,16 @@ export class ChatService {
    * @returns {Promise<Object>}
    */
   async getChatByIdScoped({ chatId, authenticatedUserId }) {
+    if (mongoose.connection.readyState !== 1) {
+      const chat = inMemoryChats.get(chatId.toString());
+      if (!chat || chat.userId?.toString() !== authenticatedUserId?.toString()) {
+        const error = new Error('Conversation not found or access denied.');
+        error.statusCode = 404;
+        throw error;
+      }
+      return chat;
+    }
+
     const chat = await ChatHistory.findOne({
       _id: chatId,
       userId: authenticatedUserId,
@@ -119,6 +201,14 @@ export class ChatService {
    * @returns {Promise<Array>}
    */
   async listUserChats({ authenticatedUserId, reportId = null }) {
+    if (mongoose.connection.readyState !== 1) {
+      return Array.from(inMemoryChats.values()).filter(
+        (c) =>
+          c.userId?.toString() === authenticatedUserId?.toString() &&
+          (!reportId || c.reportId?.toString() === reportId.toString())
+      );
+    }
+
     const query = { userId: authenticatedUserId };
     if (reportId) {
       query.reportId = reportId;

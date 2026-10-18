@@ -18,6 +18,7 @@ import ChatHistory from '../models/ChatHistory.js';
 import User from '../models/User.js';
 import PendingFileCleanup from '../models/PendingFileCleanup.js';
 import storageService from './storageService.js';
+import { inMemoryReports } from '../config/memoryStore.js';
 
 export class DeletionService {
   /**
@@ -76,6 +77,16 @@ export class DeletionService {
   async deleteReportScoped({ reportId, authenticatedUserId }) {
     if (!reportId || !authenticatedUserId) {
       throw new Error('Both reportId and authenticatedUserId are required.');
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      inMemoryReports.delete(reportId);
+      return {
+        success: true,
+        deletedReportId: reportId,
+        deletedChatsCount: 0,
+        storageCleanup: 'completed',
+      };
     }
 
     // 1. Mandatory ownership verification query

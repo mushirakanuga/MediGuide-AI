@@ -9,8 +9,10 @@
  * - Client-supplied userIds are completely discarded.
  */
 
+import mongoose from 'mongoose';
 import Report from '../models/Report.js';
 import storageService from './storageService.js';
+import { inMemoryReports } from '../config/memoryStore.js';
 
 export class ReportService {
   /**
@@ -24,6 +26,11 @@ export class ReportService {
   async getReportByIdScoped({ reportId, authenticatedUserId }) {
     if (!reportId || !authenticatedUserId) {
       throw new Error('Both reportId and authenticatedUserId are required.');
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      const rep = inMemoryReports.get(reportId);
+      return rep && rep.userId === authenticatedUserId ? rep : null;
     }
 
     // MANDATORY OWNERSHIP FILTER: Scoped by _id AND userId simultaneously
@@ -46,6 +53,13 @@ export class ReportService {
   async listUserReports({ authenticatedUserId, status, page = 1, limit = 20 }) {
     if (!authenticatedUserId) {
       throw new Error('authenticatedUserId is required to list reports.');
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      const allReports = Array.from(inMemoryReports.values()).filter(
+        (r) => r.userId === authenticatedUserId && (!status || r.processingStatus === status)
+      );
+      return { reports: allReports, total: allReports.length, page };
     }
 
     const query = { userId: authenticatedUserId };
@@ -97,6 +111,28 @@ export class ReportService {
       sizeBytes,
       originalFilename,
     });
+
+    if (mongoose.connection.readyState !== 1) {
+      const mockReport = {
+        _id: tempReportId.toString(),
+        userId: authenticatedUserId,
+        originalFilename,
+        fileStorage: {
+          provider: uploadDetails.provider,
+          objectKey: uploadDetails.objectKey,
+          mimeType,
+          sizeBytes,
+        },
+        processingStatus: 'uploaded',
+        uploadedAt: new Date().toISOString(),
+      };
+      inMemoryReports.set(mockReport._id, mockReport);
+      return {
+        report: mockReport,
+        uploadUrl: uploadDetails.uploadUrl,
+        expiresIn: uploadDetails.expiresIn,
+      };
+    }
 
     // 4. Create database report record with ownership bound strictly to authenticatedUserId
     const report = await Report.create({
@@ -162,6 +198,94 @@ export class ReportService {
           'userCorrections.correctedAt': new Date(),
         },
       },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      const error = new Error('Report not found or access denied.');
+      error.statusCode = 404;
+      throw error;
+    }
+
+    return updated;
+  }
+
+  /**
+   * Update report with AI extracted data and educational explanation
+   *
+   * @param {Object} params
+   * @param {string} params.reportId
+   * @param {string} params.authenticatedUserId
+   * @param {Object} params.extractedData
+   * @param {string} params.educationalExplanation
+   * @param {Object} [params.aiMetadata]
+   * @param {string} [params.processingStatus='completed']
+   * @returns {Promise<Object>} Updated report document
+   */
+  async updateReportWithAiData({
+    reportId,
+    authenticatedUserId,
+    extractedData,
+    educationalExplanation,
+    aiMetadata = {},
+    processingStatus = 'completed',
+  }) {
+    if (!reportId || !authenticatedUserId) {
+      throw new Error('Both reportId and authenticatedUserId are required.');
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      const rep = inMemoryReports.get(reportId);
+      if (!rep || rep.userId !== authenticatedUserId) {
+        const error = new Error('Report not found or access denied.');
+        error.statusCode = 404;
+        throw error;
+      }
+      rep.extractedData = extractedData || rep.extractedData || { summary: null, findings: [], values: [] };
+      rep.educationalExplanation = {
+        content: educationalExplanation || null,
+        generatedAt: new Date().toISOString(),
+        disclaimerVersion: 'v1.0-educational-only',
+      };
+      rep.aiMetadata = {
+        extractionModel: aiMetadata.extractionModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        explanationModel: aiMetadata.explanationModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        completedAt: new Date().toISOString(),
+        processingVersion: '1.0.0',
+        errorCode: null,
+      };
+      rep.processingStatus = processingStatus;
+      rep.updatedAt = new Date().toISOString();
+      inMemoryReports.set(reportId, rep);
+      return rep;
+    }
+
+    const updateFields = {
+      processingStatus,
+      'educationalExplanation.content': educationalExplanation,
+      'educationalExplanation.generatedAt': new Date(),
+      'educationalExplanation.disclaimerVersion': 'v1.0-educational-only',
+      'aiMetadata.extractionModel': aiMetadata.extractionModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      'aiMetadata.explanationModel': aiMetadata.explanationModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      'aiMetadata.completedAt': new Date(),
+      'aiMetadata.processingVersion': '1.0.0',
+    };
+
+    if (extractedData) {
+      if (extractedData.summary !== undefined) {
+        updateFields['extractedData.summary'] = extractedData.summary;
+      }
+      if (extractedData.findings) {
+        updateFields['extractedData.findings'] = extractedData.findings;
+      }
+      if (extractedData.values) {
+        updateFields['extractedData.values'] = extractedData.values;
+      }
+    }
+
+    const updated = await Report.findOneAndUpdate(
+      { _id: reportId, userId: authenticatedUserId },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
 

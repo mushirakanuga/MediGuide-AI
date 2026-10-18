@@ -12,7 +12,8 @@
     "test:deletion": "node src/test/test-deletion-service.js",
     "test:auth": "node src/test/test-auth-api.js",
     "test:report-api": "node src/test/test-report-api.js",
-    "test": "node src/test/test-user-model.js && node src/test/test-report-model.js && node src/test/test-chat-auth.js && node src/test/test-deletion-service.js && node src/test/test-auth-api.js && node src/test/test-report-api.js"
+    "test:gemini": "node src/test/test-gemini-integration.js",
+    "test": "node src/test/test-user-model.js && node src/test/test-report-model.js && node src/test/test-chat-auth.js && node src/test/test-deletion-service.js && node src/test/test-auth-api.js && node src/test/test-report-api.js && node src/test/test-gemini-integration.js"
   },
   "keywords": [
     "mediguide",
@@ -23,6 +24,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@google/genai": "^2.30.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

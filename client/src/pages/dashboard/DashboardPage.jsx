@@ -7,14 +7,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { FileText, MessageSquare, ShieldCheck, LogOut, Info, ArrowRight, UploadCloud, Trash2, Download } from 'lucide-react';
+import { FileText, MessageSquare, ShieldCheck, LogOut, Info, ArrowRight, UploadCloud, Trash2, Download, Sparkles } from 'lucide-react';
 import ReportUploadModal from '../../components/reports/ReportUploadModal';
+import ReportDetailsModal from '../../components/reports/ReportDetailsModal';
 import api from '../../services/api';
 import './DashboardPage.css';
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [selectedReport, setSelectedReport] = useState(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [reports, setReports] = useState([]);
   const [loadingReports, setLoadingReports] = useState(true);
 
@@ -36,6 +39,16 @@ export default function DashboardPage() {
 
   const handleUploadSuccess = (newReport) => {
     setReports((prev) => [newReport, ...prev]);
+    // Automatically open details for newly uploaded report
+    if (newReport) {
+      setSelectedReport(newReport);
+      setIsDetailsOpen(true);
+    }
+  };
+
+  const handleReportUpdated = (updatedReport) => {
+    setReports((prev) => prev.map((r) => (r._id === updatedReport._id ? updatedReport : r)));
+    setSelectedReport(updatedReport);
   };
 
   const handleDeleteReport = async (reportId) => {
@@ -45,6 +58,10 @@ export default function DashboardPage() {
     try {
       await api.delete(`/reports/${reportId}`);
       setReports((prev) => prev.filter((r) => r._id !== reportId));
+      if (selectedReport?._id === reportId) {
+        setIsDetailsOpen(false);
+        setSelectedReport(null);
+      }
     } catch (err) {
       console.error('Failed to delete report:', err);
       alert('Could not delete report.');
@@ -155,7 +172,19 @@ export default function DashboardPage() {
                 Have questions about a biological marker, unit of measurement, or reference range? Chat directly with the AI explainer.
               </p>
             </div>
-            <button className="btn btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                if (reports.length > 0) {
+                  setSelectedReport(reports[0]);
+                  setIsDetailsOpen(true);
+                } else {
+                  setIsUploadOpen(true);
+                }
+              }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+            >
               Start Health Chat
               <ArrowRight size={16} />
             </button>
@@ -221,8 +250,8 @@ export default function DashboardPage() {
                           fontSize: '0.75rem',
                           padding: '0.2rem 0.5rem',
                           borderRadius: '4px',
-                          background: 'rgba(2, 132, 199, 0.1)',
-                          color: 'var(--color-primary, #0284c7)',
+                          background: 'rgba(20, 90, 67, 0.1)',
+                          color: 'var(--color-primary, #145a43)',
                           fontWeight: 600,
                           textTransform: 'uppercase',
                         }}
@@ -235,12 +264,31 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '1rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '1.25rem' }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => {
+                        setSelectedReport(report);
+                        setIsDetailsOpen(true);
+                      }}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        fontSize: '0.85rem',
+                        padding: '0.45rem 0.85rem',
+                      }}
+                    >
+                      <Sparkles size={14} />
+                      View &amp; AI Chat
+                    </button>
+
                     <button
                       type="button"
                       className="btn btn-secondary"
                       onClick={() => handleDeleteReport(report._id)}
-                      style={{ padding: '0.4rem 0.6rem', color: '#dc2626' }}
+                      style={{ padding: '0.45rem 0.65rem', color: '#dc2626' }}
                       title="Delete report"
                     >
                       <Trash2 size={14} />
@@ -257,6 +305,17 @@ export default function DashboardPage() {
           isOpen={isUploadOpen}
           onClose={() => setIsUploadOpen(false)}
           onUploadSuccess={handleUploadSuccess}
+        />
+
+        {/* ── Report Details & AI Chat Modal ──────────────────────────── */}
+        <ReportDetailsModal
+          isOpen={isDetailsOpen}
+          report={selectedReport}
+          onClose={() => {
+            setIsDetailsOpen(false);
+            setSelectedReport(null);
+          }}
+          onReportUpdated={handleReportUpdated}
         />
       </div>
     </div>

@@ -10,9 +10,11 @@
  * - Prevents Insecure Direct Object Reference (IDOR) attacks.
  */
 
+import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import Report from '../models/Report.js';
 import ChatHistory from '../models/ChatHistory.js';
+import { inMemoryReports, inMemoryChats } from '../config/memoryStore.js';
 
 /**
  * Sign an authentication token (JWT) for local dev/testing
@@ -41,6 +43,18 @@ export const assertReportOwnership = async (reportId, authenticatedUserId) => {
     const error = new Error('Both reportId and authenticatedUserId are required.');
     error.statusCode = 400;
     throw error;
+  }
+
+  if (mongoose.connection.readyState !== 1) {
+    const report = inMemoryReports.get(reportId.toString());
+    if (report) {
+      if (report.userId?.toString() !== authenticatedUserId?.toString()) {
+        const error = new Error('Report not found or access denied.');
+        error.statusCode = 404;
+        throw error;
+      }
+      return report;
+    }
   }
 
   // ATOMIC OWNERSHIP QUERY: single query verifies both ID and owner
@@ -82,6 +96,18 @@ export const assertChatOwnership = async (chatId, authenticatedUserId) => {
     const error = new Error('Both chatId and authenticatedUserId are required.');
     error.statusCode = 400;
     throw error;
+  }
+
+  if (mongoose.connection.readyState !== 1) {
+    const chat = inMemoryChats.get(chatId.toString());
+    if (chat) {
+      if (chat.userId?.toString() !== authenticatedUserId?.toString()) {
+        const error = new Error('Conversation not found or access denied.');
+        error.statusCode = 404;
+        throw error;
+      }
+      return chat;
+    }
   }
 
   // ATOMIC OWNERSHIP QUERY: single query verifies both ID and owner

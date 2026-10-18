@@ -14,6 +14,11 @@ import {
   getReportDownloadUrl,
   deleteReport,
 } from '../controllers/reportController.js';
+import {
+  postReportMessage,
+  getReportChatHistory,
+  explainReport,
+} from '../controllers/chatController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { uploadReportMiddleware } from '../middleware/uploadMiddleware.js';
 
@@ -32,5 +37,10 @@ router.get('/', getUserReports);
 router.get('/:id', getReportById);
 router.get('/:id/download-url', getReportDownloadUrl);
 router.delete('/:id', deleteReport);
+
+// Report-grounded Gemini AI chat & explanations
+router.post('/:id/chat', postReportMessage);
+router.get('/:id/chat', getReportChatHistory);
+router.post('/:id/explain', explainReport);
 
 export default router;

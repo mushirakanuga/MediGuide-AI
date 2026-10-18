@@ -12,8 +12,10 @@
  */
 
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import { signAuthToken } from '../services/authOwnershipService.js';
+import { inMemoryUsers } from '../config/memoryStore.js';
 
 // Password strength requirement: minimum 8 characters, at least 1 letter and 1 number
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&_\-\.]{8,}$/;
@@ -50,6 +52,44 @@ export const register = async (req, res) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+
+    // ── Dev / Offline Fallback when MongoDB is not connected ───────────
+    if (mongoose.connection.readyState !== 1) {
+      console.log(`ℹ️  [Dev Mode] Registering ${normalizedEmail} in memory store...`);
+      const existing = inMemoryUsers.get(normalizedEmail);
+      if (existing) {
+        return res.status(409).json({
+          status: 'error',
+          message: 'An account with this email address already exists.',
+        });
+      }
+      const salt = await bcrypt.genSalt(10);
+      const passwordHash = await bcrypt.hash(password, salt);
+      const mockUser = {
+        _id: 'user_' + Date.now(),
+        email: normalizedEmail,
+        displayName: displayName && typeof displayName === 'string' ? displayName.trim().slice(0, 80) : normalizedEmail.split('@')[0],
+        role: 'user',
+        passwordHash,
+        createdAt: new Date().toISOString(),
+      };
+      inMemoryUsers.set(normalizedEmail, mockUser);
+      inMemoryUsers.set(mockUser._id, mockUser);
+
+      const token = signAuthToken({
+        userId: mockUser._id,
+        role: mockUser.role,
+      });
+
+      res.cookie('token', token, COOKIE_OPTIONS);
+      const { passwordHash: _, ...safeUser } = mockUser;
+      return res.status(201).json({
+        status: 'success',
+        message: 'Account created successfully (Dev / Demo Mode).',
+        token,
+        user: safeUser,
+      });
+    }
 
     // 2. Check for duplicate account
     const existingUser = await User.findOne({ email: normalizedEmail });
@@ -116,6 +156,40 @@ export const login = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
+    // ── Dev / Offline Fallback when MongoDB is not connected ───────────
+    if (mongoose.connection.readyState !== 1) {
+      console.log(`ℹ️  [Dev Mode] Signing in ${normalizedEmail} via memory store...`);
+      let user = inMemoryUsers.get(normalizedEmail);
+      if (!user) {
+        return res.status(401).json({
+          status: 'error',
+          message: 'Invalid email or password.',
+        });
+      }
+
+      const isMatch = await bcrypt.compare(password, user.passwordHash);
+      if (!isMatch) {
+        return res.status(401).json({
+          status: 'error',
+          message: 'Invalid email or password.',
+        });
+      }
+
+      const token = signAuthToken({
+        userId: user._id,
+        role: user.role,
+      });
+
+      res.cookie('token', token, COOKIE_OPTIONS);
+      const { passwordHash: _, ...safeUser } = user;
+      return res.status(200).json({
+        status: 'success',
+        message: 'Signed in successfully (Dev / Demo Mode).',
+        token,
+        user: safeUser,
+      });
+    }
+
     // 2. Query user, explicitly selecting +passwordHash (hidden by default)
     const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
 
@@ -167,6 +241,26 @@ export const login = async (req, res) => {
  */
 export const getMe = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      const user = inMemoryUsers.get(req.user.userId);
+      if (user) {
+        const { passwordHash: _, ...safeUser } = user;
+        return res.status(200).json({
+          status: 'success',
+          user: safeUser,
+        });
+      }
+      return res.status(200).json({
+        status: 'success',
+        user: {
+          _id: req.user.userId,
+          email: 'demo@mediguide.ai',
+          displayName: 'Demo User',
+          role: req.user.role || 'user',
+        },
+      });
+    }
+
     const user = await User.findById(req.user.userId);
 
     if (!user) {
