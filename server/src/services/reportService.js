@@ -248,8 +248,8 @@ export class ReportService {
         disclaimerVersion: 'v1.0-educational-only',
       };
       rep.aiMetadata = {
-        extractionModel: aiMetadata.extractionModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-        explanationModel: aiMetadata.explanationModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        extractionModel: aiMetadata.extractionModel || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+        explanationModel: aiMetadata.explanationModel || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
         completedAt: new Date().toISOString(),
         processingVersion: '1.0.0',
         errorCode: null,
@@ -265,8 +265,8 @@ export class ReportService {
       'educationalExplanation.content': educationalExplanation,
       'educationalExplanation.generatedAt': new Date(),
       'educationalExplanation.disclaimerVersion': 'v1.0-educational-only',
-      'aiMetadata.extractionModel': aiMetadata.extractionModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-      'aiMetadata.explanationModel': aiMetadata.explanationModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      'aiMetadata.extractionModel': aiMetadata.extractionModel || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+      'aiMetadata.explanationModel': aiMetadata.explanationModel || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       'aiMetadata.completedAt': new Date(),
       'aiMetadata.processingVersion': '1.0.0',
     };

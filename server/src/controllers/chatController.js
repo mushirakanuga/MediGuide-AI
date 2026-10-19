@@ -67,10 +67,18 @@ export const postReportMessage = async (req, res) => {
       });
     } catch (aiError) {
       console.error('Gemini chat generation failed:', aiError.message);
-      const statusCode = aiError.statusCode || 502;
+      const isQuota = aiError.statusCode === 429 || aiError.errorType === 'QUOTA_EXHAUSTED';
+      const statusCode = aiError.statusCode || (isQuota ? 429 : 502);
       return res.status(statusCode).json({
         success: false,
-        message: aiError.message || 'Gemini AI service unavailable. Please check your connection or GEMINI_API_KEY.',
+        error: isQuota ? 'QUOTA_EXHAUSTED' : (aiError.errorType || 'AI_SERVICE_ERROR'),
+        message:
+          aiError.userFriendlyMessage ||
+          (isQuota
+            ? 'The AI assistant has temporarily reached its usage limit. Please try again later.'
+            : 'The AI assistant is temporarily unavailable. Please try again in a few moments.'),
+        retryAfter: aiError.retryAfterSeconds || undefined,
+        retryAfterFriendly: aiError.retryAfterFriendly || undefined,
       });
     }
 
@@ -151,7 +159,7 @@ export const explainReport = async (req, res) => {
       extractedData: report.extractedData,
       educationalExplanation: explanationContent,
       aiMetadata: {
-        explanationModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        explanationModel: process.env.GEMINI_MODEL || geminiService.getModelName() || 'gemini-3.5-flash',
       },
       processingStatus: 'completed',
     });
@@ -163,10 +171,18 @@ export const explainReport = async (req, res) => {
     });
   } catch (error) {
     console.error('Error in explainReport:', error);
-    const statusCode = error.statusCode || 500;
+    const isQuota = error.statusCode === 429 || error.errorType === 'QUOTA_EXHAUSTED';
+    const statusCode = error.statusCode || (isQuota ? 429 : 500);
     return res.status(statusCode).json({
       success: false,
-      message: error.message || 'Failed to generate report explanation.',
+      error: isQuota ? 'QUOTA_EXHAUSTED' : (error.errorType || 'AI_SERVICE_ERROR'),
+      message:
+        error.userFriendlyMessage ||
+        (isQuota
+          ? 'The AI assistant has temporarily reached its usage limit. Please try again later.'
+          : error.message || 'Failed to generate report explanation.'),
+      retryAfter: error.retryAfterSeconds || undefined,
+      retryAfterFriendly: error.retryAfterFriendly || undefined,
     });
   }
 };

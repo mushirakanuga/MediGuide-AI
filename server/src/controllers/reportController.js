@@ -62,14 +62,33 @@ export const uploadReport = async (req, res) => {
             },
             educationalExplanation: extraction.educationalExplanation,
             aiMetadata: {
-              extractionModel: extraction.modelUsed || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-              explanationModel: extraction.modelUsed || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+              extractionModel: extraction.modelUsed || process.env.GEMINI_MODEL || geminiService.getModelName() || 'gemini-3.5-flash',
+              explanationModel: extraction.modelUsed || process.env.GEMINI_MODEL || geminiService.getModelName() || 'gemini-3.5-flash',
             },
             processingStatus: 'completed',
           });
         }
       } catch (aiErr) {
         console.warn('⚠️  Non-fatal AI extraction notice during report upload:', aiErr.message);
+        const isQuota = aiErr.statusCode === 429 || aiErr.errorType === 'QUOTA_EXHAUSTED';
+        try {
+          finalReport = await reportService.updateReportWithAiData({
+            reportId: initResult.report._id,
+            authenticatedUserId,
+            extractedData: {
+              summary: 'Document uploaded. Automated educational analysis is deferred due to temporary AI service limits.',
+              findings: [],
+              values: [],
+            },
+            educationalExplanation: 'Educational explanation is deferred. You can generate an explanation anytime using the Overview tab.',
+            aiMetadata: {
+              processingNotes: isQuota ? 'Deferred due to AI quota limits' : 'Deferred due to temporary AI unavailability',
+            },
+            processingStatus: 'uploaded',
+          });
+        } catch (updateErr) {
+          console.warn('⚠️  Could not attach deferred status note to report:', updateErr.message);
+        }
       }
     }
 

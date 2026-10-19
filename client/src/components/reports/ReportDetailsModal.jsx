@@ -35,6 +35,7 @@ export default function ReportDetailsModal({ isOpen, report, onClose, onReportUp
   const [chatError, setChatError] = useState('');
   const [overviewError, setOverviewError] = useState('');
   const chatBottomRef = useRef(null);
+  const isSubmittingRef = useRef(false);
 
   useEffect(() => {
     setCurrentReport(report);
@@ -86,7 +87,17 @@ export default function ReportDetailsModal({ isOpen, report, onClose, onReportUp
       }
     } catch (err) {
       console.error('Failed to generate explanation:', err);
-      setOverviewError(err.message || 'Could not generate explanation. Please try again.');
+      const isQuota =
+        err.status === 429 ||
+        err.data?.error === 'QUOTA_EXHAUSTED' ||
+        err.message?.includes('usage limit') ||
+        err.message?.includes('quota');
+
+      setOverviewError(
+        isQuota
+          ? 'The AI assistant has temporarily reached its usage limit. Please try again later.'
+          : err.message || 'Could not generate explanation. Please try again.'
+      );
     } finally {
       setGeneratingExplanation(false);
     }
@@ -95,7 +106,9 @@ export default function ReportDetailsModal({ isOpen, report, onClose, onReportUp
   const handleSendMessage = async (e) => {
     e?.preventDefault();
     const query = inputMessage.trim();
-    if (!query || sendingMessage) return;
+    if (!query || sendingMessage || isSubmittingRef.current) return;
+
+    isSubmittingRef.current = true;
 
     // Optimistic user bubble
     const tempUserMsg = {
@@ -126,8 +139,27 @@ export default function ReportDetailsModal({ isOpen, report, onClose, onReportUp
       }
     } catch (err) {
       console.error('Chat error:', err);
-      setChatError(err.message || 'Failed to receive an AI response. Please try again.');
+
+      // Revert optimistic message and restore typed query so user doesn't lose text
+      setMessages((prev) => prev.filter((m) => m !== tempUserMsg));
+      setInputMessage(query);
+
+      const isQuota =
+        err.status === 429 ||
+        err.data?.error === 'QUOTA_EXHAUSTED' ||
+        err.message?.includes('usage limit') ||
+        err.message?.includes('quota') ||
+        err.message?.includes('RESOURCE_EXHAUSTED');
+
+      if (isQuota) {
+        setChatError('The AI assistant has temporarily reached its usage limit. Please try again later.');
+      } else if (err.status === 400) {
+        setChatError(err.message || 'Please provide a valid question.');
+      } else {
+        setChatError('The AI assistant is temporarily unavailable. Please try again in a few moments.');
+      }
     } finally {
+      isSubmittingRef.current = false;
       setSendingMessage(false);
     }
   };
