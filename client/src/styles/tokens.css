@@ -23,9 +23,9 @@
   /* Brand */
   --color-primary:         #145A43;
   --color-primary-hover:   #0F4232;
-  --color-primary-active:  #0C3628;
+  --color-primary-active:  #0B3427;
   --color-primary-light:   #E5F4EC;
-  --color-primary-lighter: #F0FAF4;
+  --color-primary-lighter: #F2FAF5;
 
   /* Backgrounds */
   --color-bg:              #F7FAF8;
@@ -37,25 +37,25 @@
   --color-surface-overlay: rgba(255, 255, 255, 0.96);
 
   /* Text */
-  --color-text:            #1A2B23;
-  --color-text-secondary:  #3D5849;
-  --color-text-muted:      #6B8577;
+  --color-text:            #202824;
+  --color-text-secondary:  #41574B;
+  --color-text-muted:      #698074;
   --color-text-on-primary: #FFFFFF;
-  --color-text-on-dark:    rgba(255, 255, 255, 0.9);
-  --color-text-on-dark-muted: rgba(255, 255, 255, 0.65);
+  --color-text-on-dark:    rgba(255, 255, 255, 0.95);
+  --color-text-on-dark-muted: rgba(255, 255, 255, 0.70);
 
   /* Borders */
-  --color-border:          #D1E4D9;
-  --color-border-strong:   #A8C9B7;
-  --color-border-subtle:   #E8F2EC;
+  --color-border:          #DCE5DF;
+  --color-border-strong:   #B8CFC2;
+  --color-border-subtle:   #EAF1ED;
 
   /* Dark surface (footer, dark CTA) */
-  --color-dark:            #1A2B23;
-  --color-dark-surface:    #21352A;
+  --color-dark:            #142820;
+  --color-dark-surface:    #1C332A;
 
   /* Focus */
   --color-focus-ring:      #145A43;
-  --focus-ring:            0 0 0 3px rgba(20, 90, 67, 0.35);
+  --focus-ring:            0 0 0 3px rgba(20, 90, 67, 0.3);
 
   /* Semantic — success */
   --color-success:         #145A43;

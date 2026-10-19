@@ -1,20 +1,23 @@
 /**
  * MediGuide AI — Navbar
  *
- * Sticky public navigation header with reactive authentication awareness.
- * Shows login/register links for guests and dashboard/sign-out for authenticated users.
+ * Sticky, responsive navigation header with:
+ *  - MediGuide AI brand & healthcare stethoscope icon
+ *  - Multi-page navigation (Home, Features, How It Works, About)
+ *  - Reactive authentication state (Dashboard / User menu vs Sign in / Get started)
+ *  - Mobile drawer with accessible toggle and escape/outside-click listeners
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Stethoscope, Menu, X, User } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Stethoscope, Menu, X, User, LayoutDashboard, LogOut, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
 const NAV_LINKS = [
-  { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Features', href: '/#features' },
-  { label: 'FAQ', href: '/#faq' },
+  { label: 'Home', path: '/' },
+  { label: 'Features', path: '/features' },
+  { label: 'How It Works', path: '/how-it-works' },
 ];
 
 export default function Navbar() {
@@ -90,60 +93,79 @@ export default function Navbar() {
         {/* ── Brand wordmark ───────────────────────────────────────────── */}
         <Link to="/" className="navbar__brand" aria-label="MediGuide AI — home">
           <span className="navbar__brand-icon" aria-hidden="true">
-            <Stethoscope size={20} strokeWidth={2} />
+            <Stethoscope size={20} strokeWidth={2.2} />
           </span>
-          <span className="navbar__brand-name">MediGuide AI</span>
+          <div className="navbar__brand-text">
+            <span className="navbar__brand-name">MediGuide AI</span>
+            <span className="navbar__brand-tag">Health Explainer</span>
+          </div>
         </Link>
 
         {/* ── Desktop navigation ───────────────────────────────────────── */}
         <nav className="navbar__nav" aria-label="Main navigation">
           <ul className="navbar__links" role="list">
-            {NAV_LINKS.map(({ label, href }) => (
-              <li key={href}>
-                <a href={href} className="navbar__link">
+            {NAV_LINKS.map(({ label, path }) => (
+              <li key={path}>
+                <NavLink
+                  to={path}
+                  end={path === '/'}
+                  className={({ isActive }) =>
+                    `navbar__link${isActive ? ' navbar__link--active' : ''}`
+                  }
+                >
                   {label}
-                </a>
+                </NavLink>
               </li>
             ))}
             {isAuthenticated && (
               <li>
-                <Link to="/dashboard" className="navbar__link" style={{ fontWeight: 600 }}>
+                <NavLink
+                  to="/dashboard"
+                  className={({ isActive }) =>
+                    `navbar__link navbar__link--dashboard${isActive ? ' navbar__link--active' : ''}`
+                  }
+                >
+                  <LayoutDashboard size={15} style={{ marginRight: '4px' }} />
                   Dashboard
-                </Link>
+                </NavLink>
               </li>
             )}
           </ul>
         </nav>
 
         {/* ── Desktop Actions (Auth-aware) ─────────────────────────────── */}
-        <div className="navbar__actions" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="navbar__actions">
           {isAuthenticated ? (
-            <>
+            <div className="navbar__user-actions">
               <Link
                 to="/dashboard"
-                className="btn btn-secondary btn--sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+                className="btn btn-secondary btn--sm navbar__user-badge"
               >
-                <User size={15} />
-                <span>{user?.displayName || 'Dashboard'}</span>
+                <div className="navbar__avatar">
+                  <User size={14} />
+                </div>
+                <span>{user?.displayName || user?.email?.split('@')[0] || 'Dashboard'}</span>
               </Link>
               <button
                 type="button"
-                className="btn btn-text btn--sm"
+                className="btn btn-text btn--sm navbar__signout-btn"
                 onClick={logout}
+                title="Sign out of account"
               >
-                Sign out
+                <LogOut size={15} />
+                <span>Sign out</span>
               </button>
-            </>
+            </div>
           ) : (
-            <>
+            <div className="navbar__guest-actions">
               <Link to="/login" className="btn btn-text btn--sm">
                 Sign in
               </Link>
               <Link to="/register" className="btn btn-primary btn--sm" id="nav-cta">
+                <Sparkles size={14} style={{ marginRight: '4px' }} />
                 Get started
               </Link>
-            </>
+            </div>
           )}
         </div>
 
@@ -175,54 +197,59 @@ export default function Navbar() {
       >
         <div className="navbar__mobile-inner container">
           <ul className="navbar__mobile-links" role="list">
-            {NAV_LINKS.map(({ label, href }) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  className="navbar__mobile-link"
+            {NAV_LINKS.map(({ label, path }) => (
+              <li key={path}>
+                <NavLink
+                  to={path}
+                  end={path === '/'}
+                  className={({ isActive }) =>
+                    `navbar__mobile-link${isActive ? ' navbar__mobile-link--active' : ''}`
+                  }
                   onClick={handleNavLinkClick}
                   tabIndex={isOpen ? 0 : -1}
                 >
                   {label}
-                </a>
+                </NavLink>
               </li>
             ))}
             {isAuthenticated && (
               <li>
-                <Link
+                <NavLink
                   to="/dashboard"
-                  className="navbar__mobile-link"
+                  className={({ isActive }) =>
+                    `navbar__mobile-link${isActive ? ' navbar__mobile-link--active' : ''}`
+                  }
                   onClick={handleNavLinkClick}
                   tabIndex={isOpen ? 0 : -1}
-                  style={{ fontWeight: 600 }}
                 >
                   Dashboard
-                </Link>
+                </NavLink>
               </li>
             )}
           </ul>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
+          <div className="navbar__mobile-actions">
             {isAuthenticated ? (
               <>
                 <Link
                   to="/dashboard"
-                  className="btn btn-secondary navbar__mobile-cta"
+                  className="btn btn-primary navbar__mobile-cta"
                   onClick={handleNavLinkClick}
                   tabIndex={isOpen ? 0 : -1}
                 >
+                  <LayoutDashboard size={16} />
                   My Dashboard ({user?.email})
                 </Link>
                 <button
                   type="button"
-                  className="btn btn-text"
+                  className="btn btn-secondary navbar__mobile-cta"
                   onClick={() => {
                     logout();
                     setIsOpen(false);
                   }}
                   tabIndex={isOpen ? 0 : -1}
-                  style={{ textAlign: 'center' }}
                 >
+                  <LogOut size={16} />
                   Sign out
                 </button>
               </>
@@ -242,6 +269,7 @@ export default function Navbar() {
                   onClick={handleNavLinkClick}
                   tabIndex={isOpen ? 0 : -1}
                 >
+                  <Sparkles size={16} />
                   Get started
                 </Link>
               </>

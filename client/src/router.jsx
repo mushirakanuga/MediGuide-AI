@@ -1,13 +1,22 @@
 /**
  * MediGuide AI — Router
  *
- * Defines all client-side routes using React Router data router API.
+ * Defines all client-side routes using React Router data router API:
+ *  - / : Public Landing Page (Home)
+ *  - /features : Detailed Features Showcase & Biomarker Explorer
+ *  - /how-it-works : Illustrated 4-Step Technical & Workflow Guide
+ *  - /login : User Sign In
+ *  - /register : User Sign Up / Get Started
+ *  - /dashboard : Protected User Dashboard (Upload, View, Chat)
+ *  - * : Not Found 404 Page
  */
 
 import React from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import PublicLayout from './components/layout/PublicLayout';
 import HomePage from './pages/public/HomePage';
+import FeaturesPage from './pages/public/FeaturesPage';
+import HowItWorksPage from './pages/public/HowItWorksPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
@@ -20,6 +29,8 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'features', element: <FeaturesPage /> },
+      { path: 'how-it-works', element: <HowItWorksPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
       {

@@ -1,17 +1,18 @@
 /**
  * MediGuide AI — GetStartedBanner
  *
- * Closing anchor section with `id="get-started"`.
- * Provides a reassuring, elegant summary with anchor action.
+ * Closing call-to-action banner:
+ * Invites users to register, upload a report, or explore features.
  */
 
-import { ArrowUp, Sparkles } from 'lucide-react'
-import './GetStartedBanner.css'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Sparkles, ArrowRight, ShieldCheck, HeartHandshake } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import './GetStartedBanner.css';
 
 export default function GetStartedBanner() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const { isAuthenticated } = useAuth();
 
   return (
     <section id="get-started" className="cta-banner" aria-labelledby="cta-heading">
@@ -19,30 +20,47 @@ export default function GetStartedBanner() {
         <div className="cta-banner__card">
           <div className="cta-banner__badge">
             <Sparkles size={16} strokeWidth={2} aria-hidden="true" />
-            <span>Postgraduate Innovation Project</span>
+            <span>Health Literacy & Innovation</span>
           </div>
+
           <h2 id="cta-heading" className="cta-banner__heading">
-            Clearer health understanding is just ahead.
+            Clearer health understanding starts today.
           </h2>
+
           <p className="cta-banner__text">
-            MediGuide AI is being developed step-by-step. Stay tuned as we introduce
-            secure report ingestion and AI-assisted health breakdowns in upcoming stages.
+            Upload your laboratory report securely to uncover plain-language interpretations,
+            identify reference ranges, and enter your next healthcare consultation fully prepared.
           </p>
+
           <div className="cta-banner__actions">
-            <button
-              type="button"
+            <Link
+              to={isAuthenticated ? '/dashboard' : '/register'}
               className="btn btn-primary--on-dark btn--lg"
-              onClick={scrollToTop}
             >
-              Back to top
-              <ArrowUp size={16} strokeWidth={2.5} aria-hidden="true" />
-            </button>
-            <a href="#how-it-works" className="btn btn-secondary--on-dark btn--lg">
-              Review how it works
-            </a>
+              <span>{isAuthenticated ? 'Open Your Dashboard' : 'Analyze Your Report Now'}</span>
+              <ArrowRight size={18} strokeWidth={2.2} aria-hidden="true" />
+            </Link>
+
+            <Link
+              to="/how-it-works"
+              className="btn btn-secondary--on-dark btn--lg"
+            >
+              <span>Explore How It Works</span>
+            </Link>
+          </div>
+
+          <div className="cta-banner__features">
+            <div className="cta-feature-item">
+              <ShieldCheck size={16} />
+              <span>Free Educational Access</span>
+            </div>
+            <div className="cta-feature-item">
+              <HeartHandshake size={16} />
+              <span>Patient-Centered Privacy</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
-  )
+  );
 }

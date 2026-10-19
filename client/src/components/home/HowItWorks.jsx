@@ -1,77 +1,110 @@
 /**
  * MediGuide AI — HowItWorks
  *
- * Three-step numbered workflow explanation.
- * Framed honestly as the "intended workflow" since the full
- * upload and analysis features are not yet implemented.
+ * Four-step illustrated workflow:
+ *  1. Create an account or sign in
+ *  2. Upload a supported laboratory report
+ *  3. Review and confirm extracted test values
+ *  4. Ask AI questions & prepare for doctor appointments
  */
 
-import { FileText, Eye, ClipboardList } from 'lucide-react'
-import './HowItWorks.css'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import {
+  UserPlus,
+  UploadCloud,
+  FileSpreadsheet,
+  MessageSquareQuote,
+  ArrowRight,
+  CheckCircle2
+} from 'lucide-react';
+import './HowItWorks.css';
 
 const STEPS = [
   {
     number: '01',
-    icon: FileText,
-    title: 'Add a supported report',
-    body: 'Upload a health report in PDF or image format. MediGuide supports common report types including blood tests, imaging summaries, and pathology results.',
-    note: 'File upload feature — coming in a future release',
+    icon: UserPlus,
+    title: 'Create an account or sign in',
+    description:
+      'Set up your secure, private profile in under a minute. Your session is protected with encrypted authentication and zero data tracking.',
+    badge: 'Quick & Secure',
   },
   {
     number: '02',
-    icon: Eye,
-    title: 'Review plain-language explanations',
-    body: 'Each section of your report is accompanied by a clear, plain-language explanation of what it means — written to be helpful, not alarmist.',
-    note: 'AI explanations — coming in a future release',
+    icon: UploadCloud,
+    title: 'Upload a supported laboratory report',
+    description:
+      'Securely upload blood tests, metabolic panels, or pathology summaries in PDF, JPEG, or PNG format with instant client validation.',
+    badge: 'Multi-Format Support',
   },
   {
     number: '03',
-    icon: ClipboardList,
-    title: 'Save notes and prepare questions',
-    body: 'Add your own observations to each report and build a focused list of questions to raise with your healthcare professional at your next visit.',
-    note: 'Notes and questions — coming in a future release',
+    icon: FileSpreadsheet,
+    title: 'Review and confirm extracted test values',
+    description:
+      'MediGuide extracts each biomarker, measured value, unit of measurement, and normal reference interval into a clear, structured table.',
+    badge: 'Biomarker Extraction',
   },
-]
+  {
+    number: '04',
+    icon: MessageSquareQuote,
+    title: 'Ask AI questions & prepare for appointments',
+    description:
+      'Receive instant plain-language explanations, chat in depth about unfamiliar metrics with Gemini AI, and save tailored questions for your physician.',
+    badge: 'Health Literacy Q&A',
+  },
+];
 
 export default function HowItWorks() {
   return (
-    <section
-      id="how-it-works"
-      className="how-it-works"
-      aria-labelledby="hiw-heading"
-    >
+    <section id="how-it-works" className="how-it-works" aria-labelledby="hiw-heading">
       <div className="container">
+        {/* Header */}
         <div className="how-it-works__intro">
-          <p className="section-label">
+          <div className="section-label">
             <span aria-hidden="true">◆</span>
-            Intended workflow
-          </p>
+            Simple 4-Step Process
+          </div>
           <h2 id="hiw-heading" className="section-heading how-it-works__heading">
-            How it will work.
+            How MediGuide AI transforms your lab experience.
           </h2>
           <p className="section-body">
-            This is the planned experience. Feature availability will be updated
-            as each capability is released.
+            From dense clinical paperwork to crystal-clear personal health comprehension in four intuitive steps.
           </p>
         </div>
 
-        <ol className="how-it-works__steps" role="list">
-          {STEPS.map(({ number, icon: Icon, title, body, note }) => (
-            <li key={number} className="hiw-step">
-              <div className="hiw-step__number" aria-hidden="true">{number}</div>
-              <div className="hiw-step__icon-wrap" aria-hidden="true">
-                <Icon size={22} strokeWidth={2} />
+        {/* 4 Steps Grid */}
+        <div className="how-it-works__steps-grid">
+          {STEPS.map(({ number, icon: Icon, title, description, badge }, index) => (
+            <div key={number} className="hiw-step-card">
+              <div className="hiw-step-card__top">
+                <span className="hiw-step-card__number">{number}</span>
+                <span className="hiw-step-card__badge">{badge}</span>
               </div>
-              <h3 className="hiw-step__title">{title}</h3>
-              <p className="hiw-step__body">{body}</p>
-              <p className="hiw-step__note">
-                <span className="sr-only">Status: </span>
-                {note}
-              </p>
-            </li>
+
+              <div className="hiw-step-card__icon-box">
+                <Icon size={24} strokeWidth={2.2} />
+              </div>
+
+              <h3 className="hiw-step-card__title">{title}</h3>
+              <p className="hiw-step-card__desc">{description}</p>
+
+              <div className="hiw-step-card__check">
+                <CheckCircle2 size={15} />
+                <span>Step {index + 1} of 4</span>
+              </div>
+            </div>
           ))}
-        </ol>
+        </div>
+
+        {/* How It Works Call to Action */}
+        <div className="how-it-works__cta-row">
+          <Link to="/how-it-works" className="btn btn-secondary btn--lg">
+            <span>View Full Technical & Supported Reports Guide</span>
+            <ArrowRight size={18} />
+          </Link>
+        </div>
       </div>
     </section>
-  )
+  );
 }

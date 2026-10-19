@@ -1,13 +1,32 @@
 /**
  * MediGuide AI — Protected User Dashboard
  *
- * Demonstrates authenticated user session state, identity details,
- * educational disclaimer, and secure sign-out.
+ * Provides authenticated users with:
+ *  - Clinical prototype disclaimer & responsible boundaries
+ *  - Metric overview (Reports uploaded, health discussions, zero-trust security)
+ *  - Search & filter capabilities for reports
+ *  - Interactive report management (Upload, View & AI Chat, Delete)
+ *  - Seamless integration with ReportUploadModal & ReportDetailsModal
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { FileText, MessageSquare, ShieldCheck, LogOut, Info, ArrowRight, UploadCloud, Trash2, Download, Sparkles } from 'lucide-react';
+import {
+  FileText,
+  MessageSquare,
+  ShieldCheck,
+  LogOut,
+  Info,
+  ArrowRight,
+  UploadCloud,
+  Trash2,
+  Sparkles,
+  Search,
+  Filter,
+  Calendar,
+  CheckCircle2,
+  FileCheck
+} from 'lucide-react';
 import ReportUploadModal from '../../components/reports/ReportUploadModal';
 import ReportDetailsModal from '../../components/reports/ReportDetailsModal';
 import api from '../../services/api';
@@ -20,6 +39,8 @@ export default function DashboardPage() {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [reports, setReports] = useState([]);
   const [loadingReports, setLoadingReports] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const fetchReports = async () => {
     try {
@@ -68,12 +89,29 @@ export default function DashboardPage() {
     }
   };
 
+  // Filtered reports
+  const filteredReports = useMemo(() => {
+    return reports.filter((r) => {
+      const matchesSearch = (r.originalFilename || '').toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesStatus = statusFilter === 'all' || r.processingStatus === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [reports, searchQuery, statusFilter]);
+
+  const totalBiomarkersCount = useMemo(() => {
+    return reports.reduce((acc, r) => acc + (r.extractedData?.values?.length || 0), 0);
+  }, [reports]);
+
   return (
     <div className="dashboard-page">
       <div className="container">
         {/* ── Dashboard Header ────────────────────────────────────────── */}
         <div className="dashboard-header">
           <div className="dashboard-title-group">
+            <div className="dashboard-welcome-tag">
+              <span className="dashboard-welcome-dot" />
+              <span>Personal Health Portal</span>
+            </div>
             <h1>Welcome, {user?.displayName || user?.email?.split('@')[0]}</h1>
             <div className="dashboard-user-meta">
               <span>{user?.email}</span>
@@ -83,26 +121,36 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={logout}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
-          >
-            <LogOut size={16} />
-            Sign out
-          </button>
+          <div className="dashboard-header-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setIsUploadOpen(true)}
+            >
+              <UploadCloud size={16} />
+              <span>Upload Report</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={logout}
+              title="Sign out of account"
+            >
+              <LogOut size={16} />
+              <span>Sign out</span>
+            </button>
+          </div>
         </div>
 
         {/* ── Mandatory Educational Disclaimer ────────────────────────── */}
         <div className="dashboard-disclaimer" role="note">
-          <Info size={24} style={{ flexShrink: 0, marginTop: '2px' }} />
+          <Info size={22} className="dashboard-disclaimer-icon" />
           <div>
             <div className="dashboard-disclaimer-title">
-              Educational Prototype Notice
+              Educational Health Literacy Platform
             </div>
-            <div>
-              MediGuide AI is designed to help you understand health terminology and lab test reference ranges so you can have more informed conversations with your physician. It does <strong>not</strong> provide medical diagnoses, treatment decisions, or replace consultation with a licensed healthcare professional.
+            <div className="dashboard-disclaimer-text">
+              MediGuide AI is designed to help you understand medical terminology and lab reference intervals so you can hold informed, confident conversations with your physician. It does <strong>not</strong> provide clinical medical diagnoses, symptom evaluations, or treatment decisions.
             </div>
           </div>
         </div>
@@ -113,63 +161,62 @@ export default function DashboardPage() {
             <div className="stat-card-header">
               <span className="stat-label">Uploaded Reports</span>
               <div className="stat-icon">
-                <FileText size={22} />
+                <FileText size={20} />
               </div>
             </div>
             <div className="stat-value">{reports.length}</div>
-            <div className="stat-label">Protected in private object storage</div>
+            <div className="stat-meta">Protected in user-owned private storage</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-card-header">
-              <span className="stat-label">Educational Chats</span>
+              <span className="stat-label">Extracted Biomarkers</span>
               <div className="stat-icon">
-                <MessageSquare size={22} />
+                <Sparkles size={20} />
               </div>
             </div>
-            <div className="stat-value">0</div>
-            <div className="stat-label">User-owned conversation threads</div>
+            <div className="stat-value">{totalBiomarkersCount}</div>
+            <div className="stat-meta">Numerical values mapped to clinical intervals</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-card-header">
-              <span className="stat-label">Privacy & Security</span>
+              <span className="stat-label">Privacy &amp; Security</span>
               <div className="stat-icon">
-                <ShieldCheck size={22} />
+                <ShieldCheck size={20} />
               </div>
             </div>
-            <div className="stat-value" style={{ fontSize: '1.25rem', color: 'var(--color-primary)' }}>
-              Zero-Trust
+            <div className="stat-value stat-value--highlight">
+              Active
             </div>
-            <div className="stat-label">MongoDB Atlas TLS & Data Minimization</div>
+            <div className="stat-meta">MongoDB Atlas TLS &amp; zero data sharing</div>
           </div>
         </div>
 
-        {/* ── Educational Action Cards ─────────────────────────────────── */}
+        {/* ── Quick Action Cards ───────────────────────────────────────── */}
         <div className="dashboard-actions">
           <div className="action-card">
             <div>
-              <h3>Upload a Medical Report</h3>
+              <h3>Upload a Diagnostic Lab Report</h3>
               <p>
-                Securely upload lab test panels (PDF, JPEG, PNG) to receive plain-language explanations of complex medical terminology.
+                Upload your Complete Blood Count, Metabolic Panel, Lipid Panel, or Thyroid results (PDF, JPEG, PNG) to receive instant plain-language explanations.
               </p>
             </div>
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => setIsUploadOpen(true)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
             >
               <UploadCloud size={16} />
-              Upload Report
+              <span>Upload Document</span>
             </button>
           </div>
 
           <div className="action-card">
             <div>
-              <h3>Ask Health Questions</h3>
+              <h3>Ask Questions About Your Reports</h3>
               <p>
-                Have questions about a biological marker, unit of measurement, or reference range? Chat directly with the AI explainer.
+                Have questions about specific biomarkers, units, or reference intervals? Open a report to chat directly with our Google Gemini-grounded health assistant.
               </p>
             </div>
             <button
@@ -183,119 +230,175 @@ export default function DashboardPage() {
                   setIsUploadOpen(true);
                 }
               }}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
             >
-              Start Health Chat
+              <span>{reports.length > 0 ? 'Open Latest Report Chat' : 'Upload to Start Chat'}</span>
               <ArrowRight size={16} />
             </button>
           </div>
         </div>
 
         {/* ── User Uploaded Reports Section ───────────────────────────── */}
-        <div style={{ marginTop: '2.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Your Medical Reports</h2>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setIsUploadOpen(true)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.875rem' }}
-            >
-              <UploadCloud size={14} />
-              Upload New
-            </button>
+        <div className="reports-section">
+          <div className="reports-section__header">
+            <div>
+              <h2>Your Medical Reports</h2>
+              <p className="reports-section__subtitle">
+                Manage, review biomarker breakdowns, and ask AI questions about your test results.
+              </p>
+            </div>
+
+            <div className="reports-controls">
+              {/* Search box */}
+              <div className="reports-search">
+                <Search size={16} className="reports-search__icon" />
+                <input
+                  type="text"
+                  placeholder="Search by filename..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="reports-search__input"
+                />
+              </div>
+
+              {/* Status Filter */}
+              <div className="reports-filter">
+                <Filter size={15} className="reports-filter__icon" />
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="reports-filter__select"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="extracted">Extracted</option>
+                  <option value="uploaded">Uploaded</option>
+                  <option value="failed">Failed</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-primary btn--sm"
+                onClick={() => setIsUploadOpen(true)}
+              >
+                <UploadCloud size={14} />
+                <span>Upload New</span>
+              </button>
+            </div>
           </div>
 
           {loadingReports ? (
-            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
-              Loading reports...
+            <div className="reports-loading-state">
+              <div className="reports-spinner" />
+              <p>Loading your medical reports...</p>
             </div>
           ) : reports.length === 0 ? (
-            <div style={{ padding: '2.5rem', textAlign: 'center', border: '1px dashed var(--color-border)', borderRadius: '10px' }}>
-              <FileText size={36} style={{ color: 'var(--color-text-secondary)', marginBottom: '0.75rem', opacity: 0.6 }} />
-              <p style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>No reports uploaded yet</p>
-              <p style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', marginBottom: '1rem' }}>
-                Upload your first lab result (PDF, JPEG, PNG) to get started.
+            <div className="reports-empty-state">
+              <div className="empty-state-icon-box">
+                <FileText size={38} />
+              </div>
+              <h3>No medical reports uploaded yet</h3>
+              <p>
+                Upload your first laboratory report (PDF, PNG, JPEG) to unlock plain-language biomarker explanations and AI health chat.
               </p>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => setIsUploadOpen(true)}
               >
-                Upload Document
+                <UploadCloud size={16} />
+                <span>Upload First Report</span>
+              </button>
+            </div>
+          ) : filteredReports.length === 0 ? (
+            <div className="reports-empty-state">
+              <h3>No reports matching "{searchQuery}"</h3>
+              <p>Try adjusting your search query or status filter.</p>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setSearchQuery('');
+                  setStatusFilter('all');
+                }}
+              >
+                Reset Filters
               </button>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem' }}>
-              {reports.map((report) => (
-                <div
-                  key={report._id}
-                  style={{
-                    padding: '1.25rem',
-                    background: 'var(--color-surface, #ffffff)',
-                    border: '1px solid var(--color-border, #e2e8f0)',
-                    borderRadius: '10px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem' }}>
-                      <span style={{ fontWeight: 600, fontSize: '0.95rem', wordBreak: 'break-word' }}>
-                        {report.originalFilename}
+            <div className="reports-cards-grid">
+              {filteredReports.map((report) => {
+                const valuesCount = report.extractedData?.values?.length || 0;
+                const formattedDate = report.createdAt
+                  ? new Date(report.createdAt).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })
+                  : 'Recent';
+
+                return (
+                  <div key={report._id} className="report-item-card">
+                    <div className="report-item-card__top">
+                      <div className="report-item-icon">
+                        <FileCheck size={20} />
+                      </div>
+                      <span className={`report-status-tag status-${report.processingStatus || 'uploaded'}`}>
+                        {report.processingStatus || 'uploaded'}
                       </span>
-                      <span
-                        style={{
-                          fontSize: '0.75rem',
-                          padding: '0.2rem 0.5rem',
-                          borderRadius: '4px',
-                          background: 'rgba(20, 90, 67, 0.1)',
-                          color: 'var(--color-primary, #145a43)',
-                          fontWeight: 600,
-                          textTransform: 'uppercase',
+                    </div>
+
+                    <div className="report-item-card__body">
+                      <h4 className="report-item-title" title={report.originalFilename}>
+                        {report.originalFilename}
+                      </h4>
+                      <div className="report-item-meta">
+                        <span>
+                          <Calendar size={13} style={{ display: 'inline', marginRight: '3px' }} />
+                          {formattedDate}
+                        </span>
+                        <span>•</span>
+                        <span>
+                          {((report.fileStorage?.sizeBytes || 0) / (1024 * 1024)).toFixed(2)} MB
+                        </span>
+                      </div>
+
+                      {valuesCount > 0 ? (
+                        <div className="report-item-biomarkers-count">
+                          <CheckCircle2 size={13} className="text-success" />
+                          <span>{valuesCount} biomarkers extracted</span>
+                        </div>
+                      ) : (
+                        <div className="report-item-biomarkers-count text-muted">
+                          <span>Ready for AI extraction</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="report-item-card__actions">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn--sm report-action-btn"
+                        onClick={() => {
+                          setSelectedReport(report);
+                          setIsDetailsOpen(true);
                         }}
                       >
-                        {report.processingStatus}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginTop: '0.5rem' }}>
-                      Size: {((report.fileStorage?.sizeBytes || 0) / (1024 * 1024)).toFixed(2)} MB • {report.fileStorage?.mimeType}
+                        <Sparkles size={14} />
+                        <span>View &amp; AI Chat</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="report-delete-btn"
+                        onClick={() => handleDeleteReport(report._id)}
+                        title="Delete this report"
+                      >
+                        <Trash2 size={15} />
+                      </button>
                     </div>
                   </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '1.25rem' }}>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => {
-                        setSelectedReport(report);
-                        setIsDetailsOpen(true);
-                      }}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.4rem',
-                        fontSize: '0.85rem',
-                        padding: '0.45rem 0.85rem',
-                      }}
-                    >
-                      <Sparkles size={14} />
-                      View &amp; AI Chat
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => handleDeleteReport(report._id)}
-                      style={{ padding: '0.45rem 0.65rem', color: '#dc2626' }}
-                      title="Delete report"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
