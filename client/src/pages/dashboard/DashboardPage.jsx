@@ -10,6 +10,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   FileText,
@@ -122,6 +123,23 @@ export default function DashboardPage() {
           </div>
 
           <div className="dashboard-header-actions">
+            {user?.role === 'admin' && (
+              <Link
+                to="/admin"
+                className="btn"
+                style={{
+                  backgroundColor: '#7c3aed',
+                  color: '#ffffff',
+                  fontWeight: 600,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                }}
+              >
+                <ShieldCheck size={16} />
+                <span>Admin Portal</span>
+              </Link>
+            )}
             <button
               type="button"
               className="btn btn-primary"

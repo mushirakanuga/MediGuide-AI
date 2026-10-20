@@ -20,6 +20,7 @@ import HowItWorksPage from './pages/public/HowItWorksPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import NotFoundPage from './pages/public/NotFoundPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
@@ -38,6 +39,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin',
+        element: (
+          <ProtectedRoute requiredRole="admin">
+            <AdminDashboardPage />
           </ProtectedRoute>
         ),
       },

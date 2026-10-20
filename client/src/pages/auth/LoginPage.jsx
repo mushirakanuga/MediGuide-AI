@@ -19,17 +19,18 @@ export default function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState('');
 
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // If already authenticated, redirect to destination or dashboard
+  // If already authenticated, redirect to destination or dashboard (or /admin for admins)
   useEffect(() => {
     if (isAuthenticated) {
-      const destination = location.state?.from?.pathname || '/dashboard';
+      const defaultDest = user?.role === 'admin' ? '/admin' : '/dashboard';
+      const destination = location.state?.from?.pathname || defaultDest;
       navigate(destination, { replace: true });
     }
-  }, [isAuthenticated, navigate, location]);
+  }, [isAuthenticated, user, navigate, location]);
 
   const validate = () => {
     const errors = {};
@@ -55,8 +56,9 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      await login(email.trim(), password);
-      const destination = location.state?.from?.pathname || '/dashboard';
+      const loggedInUser = await login(email.trim(), password);
+      const defaultDest = loggedInUser?.role === 'admin' ? '/admin' : '/dashboard';
+      const destination = location.state?.from?.pathname || defaultDest;
       navigate(destination, { replace: true });
     } catch (err) {
       setErrorMessage(err.message || 'Invalid email or password. Please try again.');

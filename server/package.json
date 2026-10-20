@@ -13,7 +13,9 @@
     "test:auth": "node src/test/test-auth-api.js",
     "test:report-api": "node src/test/test-report-api.js",
     "test:gemini": "node src/test/test-gemini-integration.js",
-    "test": "node src/test/test-user-model.js && node src/test/test-report-model.js && node src/test/test-chat-auth.js && node src/test/test-deletion-service.js && node src/test/test-auth-api.js && node src/test/test-report-api.js && node src/test/test-gemini-integration.js"
+    "test:admin": "node src/test/test-admin-api.js",
+    "seed:admin": "node src/scripts/seedAdmin.js",
+    "test": "node src/test/test-user-model.js && node src/test/test-report-model.js && node src/test/test-chat-auth.js && node src/test/test-deletion-service.js && node src/test/test-auth-api.js && node src/test/test-report-api.js && node src/test/test-gemini-integration.js && node src/test/test-admin-api.js"
   },
   "keywords": [
     "mediguide",

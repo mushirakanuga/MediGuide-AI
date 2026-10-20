@@ -324,8 +324,8 @@ export default function HowItWorksPage() {
                 <span>{isAuthenticated ? 'Upload in Dashboard' : 'Get Started Free'}</span>
                 <ArrowRight size={18} />
               </Link>
-              <Link to="/about" className="btn btn-secondary--on-dark btn--lg">
-                <span>About the Project</span>
+              <Link to="/features" className="btn btn-secondary--on-dark btn--lg">
+                <span>Explore Features</span>
               </Link>
             </div>
           </div>

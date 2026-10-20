@@ -93,6 +93,9 @@ async function runDeletionTests() {
     { _id: userBId, email: 'userb@example.com' },
   ];
 
+  const originalReadyState = mongoose.connection.readyState;
+  Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true });
+
   // Intercept Mongoose queries with synthetic data
   const originalReportFindOne = Report.findOne;
   const originalReportDeleteOne = Report.deleteOne;
@@ -271,6 +274,7 @@ async function runDeletionTests() {
   ChatHistory.deleteMany = originalChatDeleteMany;
   User.deleteOne = originalUserDeleteOne;
   PendingFileCleanup.create = originalPendingCreate;
+  Object.defineProperty(mongoose.connection, 'readyState', { value: originalReadyState, configurable: true });
 
   // ── Summary ───────────────────────────────────────────────────────────────
   console.log('\n======================================================');

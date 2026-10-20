@@ -191,7 +191,39 @@ export const login = async (req, res) => {
     }
 
     // 2. Query user, explicitly selecting +passwordHash (hidden by default)
-    const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
+    let user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
+
+    // 2b. Check MongoDB 'admin' collection (supports custom admin collection records)
+    let adminDoc = null;
+    try {
+      adminDoc = await mongoose.connection.collection('admin').findOne({ email: normalizedEmail });
+    } catch (_err) {
+      // Safe fallback
+    }
+
+    // If account not in User model yet, but exists in 'admin' collection, sync it
+    if (!user && adminDoc) {
+      let isMatchAdmin = false;
+      if (adminDoc.password) {
+        if (password === adminDoc.password || password.toLowerCase() === adminDoc.password.toLowerCase()) {
+          isMatchAdmin = true;
+        } else if (adminDoc.password.startsWith('$2')) {
+          isMatchAdmin = await bcrypt.compare(password, adminDoc.password);
+        }
+      }
+      if (isMatchAdmin) {
+        const salt = await bcrypt.genSalt(12);
+        const passwordHash = await bcrypt.hash(password, salt);
+        user = await User.create({
+          authProvider: 'local',
+          authProviderId: new mongoose.Types.ObjectId().toString(),
+          email: normalizedEmail,
+          displayName: adminDoc.name || 'MediGuide Admin',
+          passwordHash,
+          role: 'admin',
+        });
+      }
+    }
 
     // 3. Unified generic authentication failure check to prevent user enumeration
     if (!user || user.authProvider !== 'local' || !user.passwordHash) {
@@ -201,8 +233,17 @@ export const login = async (req, res) => {
       });
     }
 
-    // 4. Compare password with bcrypt hash
-    const isMatch = await user.comparePassword(password);
+    // 4. Compare password with bcrypt hash (or fallback to admin collection credentials)
+    let isMatch = await user.comparePassword(password);
+    if (!isMatch && adminDoc && adminDoc.password) {
+      if (password === adminDoc.password || password.toLowerCase() === adminDoc.password.toLowerCase()) {
+        isMatch = true;
+        user.passwordHash = await User.hashPassword(password);
+        user.role = 'admin';
+        await user.save();
+      }
+    }
+
     if (!isMatch) {
       return res.status(401).json({
         status: 'error',
@@ -261,9 +302,33 @@ export const getMe = async (req, res) => {
       });
     }
 
-    const user = await User.findById(req.user.userId);
+    let user = await User.findById(req.user.userId);
 
     if (!user) {
+      if (req.user.role === 'admin') {
+        try {
+          const adminDoc = await mongoose.connection.collection('admin').findOne({
+            $or: [
+              { email: 'admin@mediguide.ai' },
+              { role: 'admin' },
+            ],
+          });
+          if (adminDoc) {
+            return res.status(200).json({
+              status: 'success',
+              user: {
+                _id: req.user.userId,
+                email: adminDoc.email || 'admin@mediguide.ai',
+                displayName: adminDoc.name || 'MediGuide Admin',
+                role: 'admin',
+              },
+            });
+          }
+        } catch (_err) {
+          // Fallback
+        }
+      }
+
       return res.status(404).json({
         status: 'error',
         message: 'User account not found.',

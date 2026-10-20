@@ -108,8 +108,11 @@ export const getAuthenticatedUserId = (req) => {
   return userId;
 };
 
+export const requireAdmin = requireRole('admin');
+
 export default {
   requireAuth,
   requireRole,
+  requireAdmin,
   getAuthenticatedUserId,
 };

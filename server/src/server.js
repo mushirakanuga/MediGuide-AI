@@ -33,6 +33,7 @@ import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -77,6 +78,9 @@ app.use('/api/reports', reportRoutes);
 
 // Mount Chat routes (/api/chats, /api/chats/:id)
 app.use('/api/chats', chatRoutes);
+
+// Mount Admin routes (/api/admin/stats, /api/admin/users, /api/admin/reports, etc.)
+app.use('/api/admin', adminRoutes);
 
 /**
  * GET /

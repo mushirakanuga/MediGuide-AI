@@ -10,7 +10,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Stethoscope, Menu, X, User, LayoutDashboard, LogOut, Sparkles } from 'lucide-react';
+import { Stethoscope, Menu, X, User, LayoutDashboard, LogOut, Sparkles, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
@@ -27,7 +27,7 @@ export default function Navbar() {
   const toggleRef = useRef(null);
   const location = useLocation();
 
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
 
   // Close mobile menu when route changes
   useEffect(() => {
@@ -130,6 +130,20 @@ export default function Navbar() {
                 </NavLink>
               </li>
             )}
+            {isAdmin && (
+              <li>
+                <NavLink
+                  to="/admin"
+                  className={({ isActive }) =>
+                    `navbar__link navbar__link--admin${isActive ? ' navbar__link--active' : ''}`
+                  }
+                  style={{ color: '#5b21b6', fontWeight: 600 }}
+                >
+                  <ShieldCheck size={15} style={{ marginRight: '4px' }} />
+                  Admin
+                </NavLink>
+              </li>
+            )}
           </ul>
         </nav>
 
@@ -223,6 +237,22 @@ export default function Navbar() {
                   tabIndex={isOpen ? 0 : -1}
                 >
                   Dashboard
+                </NavLink>
+              </li>
+            )}
+            {isAdmin && (
+              <li>
+                <NavLink
+                  to="/admin"
+                  className={({ isActive }) =>
+                    `navbar__mobile-link${isActive ? ' navbar__mobile-link--active' : ''}`
+                  }
+                  onClick={handleNavLinkClick}
+                  tabIndex={isOpen ? 0 : -1}
+                  style={{ color: '#5b21b6', fontWeight: 600 }}
+                >
+                  <ShieldCheck size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
+                  Admin Portal
                 </NavLink>
               </li>
             )}
