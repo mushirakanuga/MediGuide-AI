@@ -110,6 +110,31 @@ export const getAuthenticatedUserId = (req) => {
 
 export const requireAdmin = requireRole('admin');
 
+export const optionalAuth = (req, _res, next) => {
+  let token = null;
+  if (req.cookies && req.cookies.token) {
+    token = req.cookies.token;
+  } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    token = req.headers.authorization.split(' ')[1];
+  }
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+  const secret = process.env.JWT_SECRET || 'fallback_dev_test_secret_32_chars_long!';
+  try {
+    const decoded = jwt.verify(token, secret);
+    if (decoded && decoded.userId) {
+      req.user = { userId: decoded.userId.toString(), role: decoded.role || 'user' };
+    } else {
+      req.user = null;
+    }
+  } catch {
+    req.user = null;
+  }
+  next();
+};
+
 export default {
   requireAuth,
   requireRole,

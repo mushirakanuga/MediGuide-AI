@@ -1,0 +1,314 @@
+/* MediGuide AI — MedicalScannerHUD.css
+ * Futuristic Medical Laser Scanning & Telemetry Overlay
+ */
+
+.medical-scanner-hud-container {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+  background: radial-gradient(circle at 50% 40%, #081d33 0%, #030d1a 70%, #01060d 100%);
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 
+    0 16px 40px rgba(0, 0, 0, 0.7),
+    inset 0 0 40px rgba(0, 245, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 24px;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Background Cyber Grid */
+.scanner-hud-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: 
+    linear-gradient(to right, rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Sweeping Vertical Laser Beam */
+.scanner-laser-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  pointer-events: none;
+  z-index: 5;
+  animation: laser-sweep 2.6s ease-in-out infinite alternate;
+}
+
+.laser-beam-line {
+  width: 100%;
+  height: 2px;
+  background: #00f5ff;
+  box-shadow: 
+    0 0 10px #00f5ff,
+    0 0 20px #00f5ff,
+    0 0 35px #00f5ff;
+}
+
+.laser-beam-glow {
+  width: 100%;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(0, 245, 255, 0.25), transparent);
+  transform: translateY(-20px);
+}
+
+@keyframes laser-sweep {
+  0% { top: 5%; opacity: 0.8; }
+  50% { opacity: 1; }
+  100% { top: 92%; opacity: 0.8; }
+}
+
+/* Corner Reticle Brackets */
+.hud-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  border-color: #00f5ff;
+  border-style: solid;
+}
+
+.hud-top-left {
+  top: 10px;
+  left: 10px;
+  border-width: 2px 0 0 2px;
+}
+
+.hud-top-right {
+  top: 10px;
+  right: 10px;
+  border-width: 2px 2px 0 0;
+}
+
+.hud-bottom-left {
+  bottom: 10px;
+  left: 10px;
+  border-width: 0 0 2px 2px;
+}
+
+.hud-bottom-right {
+  bottom: 10px;
+  right: 10px;
+  border-width: 0 2px 2px 0;
+}
+
+/* Center Content */
+.scanner-hud-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+/* ECG Pulse Waveform */
+.scanner-ecg-pulse-wrapper {
+  width: 100%;
+  max-width: 380px;
+  height: 48px;
+  overflow: hidden;
+  position: relative;
+}
+
+.scanner-ecg-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ecg-base-line {
+  fill: none;
+  stroke: rgba(0, 245, 255, 0.15);
+  stroke-width: 1.5;
+}
+
+.ecg-glow-line {
+  fill: none;
+  stroke: #00f5ff;
+  stroke-width: 2.2;
+  stroke-dasharray: 200, 300;
+  stroke-dashoffset: 500;
+  animation: ecg-flow 2.2s linear infinite;
+  filter: drop-shadow(0 0 6px #00f5ff);
+}
+
+@keyframes ecg-flow {
+  from {
+    stroke-dashoffset: 500;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Target File Pill */
+.scanner-target-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(6, 21, 36, 0.85);
+  border: 1px solid rgba(0, 245, 255, 0.3);
+  border-radius: 20px;
+  font-size: 0.78rem;
+  color: #f1f5f9;
+}
+
+.scanner-filename {
+  font-weight: 600;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scanner-file-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #00f5ff;
+  background: rgba(0, 245, 255, 0.15);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Phase Block */
+.scanner-phase-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.phase-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.phase-ping-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00f5ff;
+  box-shadow: 0 0 10px #00f5ff;
+  animation: pulse-attention 1.2s infinite;
+}
+
+.phase-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #00f5ff;
+  text-shadow: 0 0 10px rgba(0, 245, 255, 0.6);
+}
+
+.phase-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+/* Progress Track */
+.scanner-progress-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scanner-progress-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 245, 255, 0.2);
+}
+
+.scanner-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #00f5ff, #38bdf8);
+  box-shadow: 0 0 10px #00f5ff;
+  transition: width 0.4s ease-out;
+}
+
+.scanner-progress-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #00f5ff;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Footer Metadata */
+.scanner-footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+  width: 100%;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.text-emerald {
+  color: #10b981;
+}
+
+@media (max-width: 640px) {
+  .medical-scanner-hud-container {
+    min-height: 240px;
+    padding: 20px 14px;
+    border-radius: 12px;
+  }
+
+  .scanner-hud-content {
+    gap: 14px;
+  }
+
+  .scanner-ecg-pulse-wrapper {
+    max-width: 280px;
+    height: 36px;
+  }
+
+  .phase-title {
+    font-size: 0.76rem;
+  }
+
+  .phase-sub {
+    font-size: 0.72rem;
+  }
+
+  .scanner-filename {
+    max-width: 140px;
+  }
+
+  .scanner-footer-meta {
+    gap: 10px;
+  }
+}
+

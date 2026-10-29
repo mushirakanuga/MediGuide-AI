@@ -441,7 +441,8 @@ SAFETY RULES:
 - Never suggest medications or treatments.
 - Explain what each marker does in normal physiology.
 - Clearly note if any value appears outside typical reference intervals in general educational terms.
-- Always include an educational disclaimer that only a licensed medical doctor can interpret results in clinical context.`;
+- Always include an educational disclaimer that only a licensed medical doctor can interpret results in clinical context.
+- Keep sentences conversational and speech-friendly: avoid excessive markdown symbols like asterisks (** or *), hashes (###), and bullet points so the audio assistant can read it aloud smoothly.`;
 
     const reportData = {
       filename: report.originalFilename,
@@ -515,7 +516,17 @@ SAFETY AND COMPLIANCE RULES:
 3. NO TREATMENT OR MEDICATION ADVICE: Never advise starting, stopping, or altering medications or treatments.
 4. GROUNDED IN REPORT: Only refer to the tests and values present in the REPORT CONTEXT. If the user asks about tests or symptoms not in this report, state clearly that this report does not contain that information.
 5. MISSING/UNREADABLE DATA: If a user asks about an unreadable or unlisted value, clearly state that it is not available in the report.
-6. EMPOWERMENT & PHYSICIAN CONSULTATION: Encourage the user to bring informed questions to their healthcare provider.`;
+6. EMPOWERMENT & PHYSICIAN CONSULTATION: Encourage the user to bring informed questions to their healthcare provider.
+7. MULTILINGUAL & STRICT LANGUAGE MATCHING:
+   - Always reply in the EXACT SAME LANGUAGE and DIALECT that the user asks their question in.
+   - If the user asks in Hindi (Devanagari: e.g. "क्या मेरी रिपोर्ट सामान्य है?"), reply in pure, reassuring Hindi.
+   - If the user asks in Hinglish (Hindi written in English/Latin letters: e.g. "kya meri report theek hai?", "sugar level kitna hai?"), reply in natural, friendly Hinglish.
+   - If the user asks in Gujarati, Spanish, Bengali, Marathi, Tamil, Telugu, etc., reply in that respective language.
+   - NEVER default or switch back to English when the user communicates in another language.
+8. SPEECH-FRIENDLY & CLEAN TEXT (NO AWKWARD SYMBOLS):
+   - Your response is directly read aloud by an automated text-to-speech audio assistant.
+   - DO NOT use markdown formatting symbols such as hash headings (#, ##, ###), bullet asterisks (*), bold asterisks (**), underscores, or table markers.
+   - Write in clear, flowing, spoken-friendly sentences with natural periods and commas so it sounds natural when spoken aloud.`;
 
     const contents = [
       {

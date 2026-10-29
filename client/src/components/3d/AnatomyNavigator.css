@@ -1,0 +1,154 @@
+/* MediGuide AI — AnatomyNavigator.css
+ * Accessible Anatomical Selector Dock
+ */
+
+.anatomy-navigator {
+  width: 100%;
+  user-select: none;
+}
+
+.anatomy-navigator.layout-horizontal {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 245, 255, 0.3) transparent;
+  padding: 4px 2px;
+}
+
+.navigator-scroller {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+}
+
+.anatomy-navigator.layout-vertical .navigator-scroller {
+  flex-direction: column;
+  width: 100%;
+}
+
+.anatomy-navigator.layout-grid .navigator-scroller {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  width: 100%;
+}
+
+/* Organ Pill Button */
+.nav-organ-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(6, 21, 36, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 6px 14px 6px 8px;
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+.nav-organ-pill:hover {
+  background: rgba(15, 33, 55, 0.85);
+  border-color: rgba(0, 245, 255, 0.4);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.nav-organ-pill:focus-visible {
+  outline: 2px solid #00f5ff;
+  outline-offset: 2px;
+}
+
+.nav-organ-pill.selected {
+  background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(56, 189, 248, 0.28));
+  border: 1px solid #00f5ff;
+  color: #ffffff;
+  box-shadow: 
+    0 0 16px rgba(0, 245, 255, 0.25),
+    inset 0 0 10px rgba(0, 245, 255, 0.1);
+  font-weight: 700;
+}
+
+/* Icon Container */
+.organ-pill-icon-wrap {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.organ-pill-label {
+  letter-spacing: -0.01em;
+}
+
+/* Report Data Dot Indicator */
+.organ-pill-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+
+.organ-pill-status-dot.status-optimal {
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+}
+
+.organ-pill-status-dot.status-attention {
+  background: #f43f5e;
+  box-shadow: 0 0 8px #f43f5e;
+  animation: pulse-attention 1.5s infinite;
+}
+
+@keyframes pulse-attention {
+  0% { transform: scale(0.9); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.6; }
+  100% { transform: scale(0.9); opacity: 1; }
+}
+
+/* Scrollbar styles */
+.anatomy-navigator::-webkit-scrollbar {
+  height: 4px;
+}
+
+.anatomy-navigator::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.anatomy-navigator::-webkit-scrollbar-thumb {
+  background: rgba(0, 245, 255, 0.25);
+  border-radius: 4px;
+}
+
+@media (max-width: 640px) {
+  .anatomy-navigator.layout-horizontal {
+    padding: 2px 0;
+  }
+
+  .navigator-scroller {
+    gap: 6px;
+  }
+
+  .nav-organ-pill {
+    padding: 5px 10px 5px 6px;
+    font-size: 0.72rem;
+  }
+
+  .organ-pill-icon-wrap {
+    width: 20px;
+    height: 20px;
+  }
+}
+

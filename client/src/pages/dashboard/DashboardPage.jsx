@@ -1,12 +1,15 @@
 /**
- * MediGuide AI — Protected User Dashboard
+ * MediGuide AI — Futuristic Medical Command Centre Dashboard
  *
  * Provides authenticated users with:
- *  - Clinical prototype disclaimer & responsible boundaries
- *  - Metric overview (Reports uploaded, health discussions, zero-trust security)
+ *  - Clinical telemetry & responsible educational advisory
+ *  - Real data statistics cards: Total Reports, Extracted Biomarkers, AI Explanations Ready
+ *  - Prominent glowing drag-and-drop quick-upload panel (supports dual report selection)
  *  - Search & filter capabilities for reports
- *  - Interactive report management (Upload, View & AI Chat, Delete)
- *  - Seamless integration with ReportUploadModal & ReportDetailsModal
+ *  - Dual Report Mode: upload 2 reports at once or select any 2 past reports to compare
+ *  - Floating comparison launcher bar
+ *  - Interactive report cards with neon processing status pills & AI Chat entry
+ *  - High-tech empty state featuring laboratory diagnostics scanner HUD artwork
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -18,7 +21,6 @@ import {
   ShieldCheck,
   LogOut,
   Info,
-  ArrowRight,
   UploadCloud,
   Trash2,
   Sparkles,
@@ -26,7 +28,15 @@ import {
   Filter,
   Calendar,
   CheckCircle2,
-  FileCheck
+  FileCheck,
+  Activity,
+  FlaskConical,
+  BrainCircuit,
+  GitCompare,
+  ArrowRight,
+  X,
+  CheckSquare,
+  Square,
 } from 'lucide-react';
 import ReportUploadModal from '../../components/reports/ReportUploadModal';
 import ReportDetailsModal from '../../components/reports/ReportDetailsModal';
@@ -37,11 +47,16 @@ export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
+  const [selectedSecondaryReport, setSelectedSecondaryReport] = useState(null);
+  const [initialModalSlot, setInitialModalSlot] = useState('report1');
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [reports, setReports] = useState([]);
   const [loadingReports, setLoadingReports] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+
+  // History Comparison Selection (IDs of up to 2 reports)
+  const [compareSelection, setCompareSelection] = useState([]);
 
   const fetchReports = async () => {
     try {
@@ -59,18 +74,31 @@ export default function DashboardPage() {
     fetchReports();
   }, []);
 
-  const handleUploadSuccess = (newReport) => {
-    setReports((prev) => [newReport, ...prev]);
-    // Automatically open details for newly uploaded report
-    if (newReport) {
-      setSelectedReport(newReport);
+  // Upload handler supporting both single and dual report outcomes
+  const handleUploadSuccess = (newReport1, newReport2 = null) => {
+    if (newReport1 && newReport2) {
+      setReports((prev) => [newReport1, newReport2, ...prev]);
+      setSelectedReport(newReport1);
+      setSelectedSecondaryReport(newReport2);
+      setInitialModalSlot('report1');
+      setIsDetailsOpen(true);
+    } else if (newReport1) {
+      setReports((prev) => [newReport1, ...prev]);
+      setSelectedReport(newReport1);
+      setSelectedSecondaryReport(null);
+      setInitialModalSlot('report1');
       setIsDetailsOpen(true);
     }
   };
 
   const handleReportUpdated = (updatedReport) => {
     setReports((prev) => prev.map((r) => (r._id === updatedReport._id ? updatedReport : r)));
-    setSelectedReport(updatedReport);
+    if (selectedReport?._id === updatedReport._id) {
+      setSelectedReport(updatedReport);
+    }
+    if (selectedSecondaryReport?._id === updatedReport._id) {
+      setSelectedSecondaryReport(updatedReport);
+    }
   };
 
   const handleDeleteReport = async (reportId) => {
@@ -80,13 +108,43 @@ export default function DashboardPage() {
     try {
       await api.delete(`/reports/${reportId}`);
       setReports((prev) => prev.filter((r) => r._id !== reportId));
-      if (selectedReport?._id === reportId) {
+      setCompareSelection((prev) => prev.filter((id) => id !== reportId));
+      if (selectedReport?._id === reportId || selectedSecondaryReport?._id === reportId) {
         setIsDetailsOpen(false);
         setSelectedReport(null);
+        setSelectedSecondaryReport(null);
       }
     } catch (err) {
       console.error('Failed to delete report:', err);
       alert('Could not delete report.');
+    }
+  };
+
+  // Toggle selection of a report for comparison from history
+  const toggleCompareSelect = (reportId) => {
+    setCompareSelection((prev) => {
+      if (prev.includes(reportId)) {
+        return prev.filter((id) => id !== reportId);
+      }
+      if (prev.length >= 2) {
+        // Replace second report if already two selected
+        return [prev[0], reportId];
+      }
+      return [...prev, reportId];
+    });
+  };
+
+  // Launch comparison between selected reports
+  const handleLaunchHistoricalComparison = () => {
+    if (compareSelection.length !== 2) return;
+    const rep1 = reports.find((r) => r._id === compareSelection[0]);
+    const rep2 = reports.find((r) => r._id === compareSelection[1]);
+
+    if (rep1 && rep2) {
+      setSelectedReport(rep1);
+      setSelectedSecondaryReport(rep2);
+      setInitialModalSlot('compare');
+      setIsDetailsOpen(true);
     }
   };
 
@@ -103,220 +161,178 @@ export default function DashboardPage() {
     return reports.reduce((acc, r) => acc + (r.extractedData?.values?.length || 0), 0);
   }, [reports]);
 
+  const explanationsCount = useMemo(() => {
+    return reports.filter((r) => Boolean(r.educationalExplanation?.content)).length;
+  }, [reports]);
+
+  // Selected compare objects for the floating banner
+  const selectedCompareReports = useMemo(() => {
+    return compareSelection
+      .map((id) => reports.find((r) => r._id === id))
+      .filter(Boolean);
+  }, [compareSelection, reports]);
+
   return (
     <div className="dashboard-page">
       <div className="container">
-        {/* ── Dashboard Header ────────────────────────────────────────── */}
+        {/* ── Command Centre Header ────────────────────────────────────── */}
         <div className="dashboard-header">
           <div className="dashboard-title-group">
             <div className="dashboard-welcome-tag">
               <span className="dashboard-welcome-dot" />
-              <span>Personal Health Portal</span>
+              <Activity size={13} style={{ color: '#38BDF8' }} />
+              <span>Clinical Health Portal</span>
             </div>
-            <h1>Welcome, {user?.displayName || user?.email?.split('@')[0]}</h1>
+            <h1>
+              Welcome, <span className="gradient-text">{user?.displayName || user?.email?.split('@')[0]}</span>
+            </h1>
             <div className="dashboard-user-meta">
               <span>{user?.email}</span>
               <span className={`role-badge ${user?.role === 'admin' ? 'admin' : ''}`}>
                 {user?.role}
+              </span>
+              <span className="telemetry-badge">
+                <span className="telemetry-dot" />
+                Ingestion Engine Active
               </span>
             </div>
           </div>
 
           <div className="dashboard-header-actions">
             {user?.role === 'admin' && (
-              <Link
-                to="/admin"
-                className="btn"
-                style={{
-                  backgroundColor: '#7c3aed',
-                  color: '#ffffff',
-                  fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                }}
-              >
+              <Link to="/admin" className="btn btn-secondary" style={{ borderColor: 'rgba(99, 102, 241, 0.3)', color: '#A5B4FC' }}>
                 <ShieldCheck size={16} />
-                <span>Admin Portal</span>
+                <span>Admin Console</span>
               </Link>
             )}
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => setIsUploadOpen(true)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
             >
               <UploadCloud size={16} />
-              <span>Upload Report</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={logout}
-              title="Sign out of account"
-            >
-              <LogOut size={16} />
-              <span>Sign out</span>
+              <span>Upload Medical Report(s)</span>
             </button>
           </div>
         </div>
 
-        {/* ── Mandatory Educational Disclaimer ────────────────────────── */}
-        <div className="dashboard-disclaimer" role="note">
-          <Info size={22} className="dashboard-disclaimer-icon" />
-          <div>
-            <div className="dashboard-disclaimer-title">
-              Educational Health Literacy Platform
-            </div>
-            <div className="dashboard-disclaimer-text">
-              MediGuide AI is designed to help you understand medical terminology and lab reference intervals so you can hold informed, confident conversations with your physician. It does <strong>not</strong> provide clinical medical diagnoses, symptom evaluations, or treatment decisions.
-            </div>
+        {/* ── Responsible Health Literacy Advisory ────────────────────── */}
+        <div className="dashboard-advisory-banner">
+          <Info size={18} className="advisory-icon" />
+          <div className="advisory-text">
+            <strong>Clinical Literacy Advisory:</strong> MediGuide AI translates lab reports into accessible explanations and side-by-side comparisons. It does <em>not</em> provide formal diagnoses or prescribing guidance. Always consult your qualified healthcare practitioner.
           </div>
         </div>
 
-        {/* ── Status Metrics Grid ─────────────────────────────────────── */}
-        <div className="dashboard-stats-grid">
-          <div className="stat-card">
-            <div className="stat-card-header">
-              <span className="stat-label">Uploaded Reports</span>
-              <div className="stat-icon">
-                <FileText size={20} />
+        {/* ── Metric Telemetry Cards ──────────────────────────────────── */}
+        <div className="dashboard-metrics-grid">
+          <div className="metric-card">
+            <div className="metric-card__header">
+              <span className="metric-card__label">Total Ingested Reports</span>
+              <div className="metric-icon-wrap" style={{ color: '#38BDF8' }}>
+                <FileText size={18} />
               </div>
             </div>
-            <div className="stat-value">{reports.length}</div>
-            <div className="stat-meta">Protected in user-owned private storage</div>
+            <div className="metric-card__value">{reports.length}</div>
+            <div className="metric-card__subtext">Patient document vault</div>
           </div>
 
-          <div className="stat-card">
-            <div className="stat-card-header">
-              <span className="stat-label">Extracted Biomarkers</span>
-              <div className="stat-icon">
-                <Sparkles size={20} />
+          <div className="metric-card">
+            <div className="metric-card__header">
+              <span className="metric-card__label">Extracted Biomarkers</span>
+              <div className="metric-icon-wrap" style={{ color: '#00F5FF' }}>
+                <FlaskConical size={18} />
               </div>
             </div>
-            <div className="stat-value">{totalBiomarkersCount}</div>
-            <div className="stat-meta">Numerical values mapped to clinical intervals</div>
+            <div className="metric-card__value">{totalBiomarkersCount}</div>
+            <div className="metric-card__subtext">Standard clinical measurements</div>
           </div>
 
-          <div className="stat-card">
-            <div className="stat-card-header">
-              <span className="stat-label">Privacy &amp; Security</span>
-              <div className="stat-icon">
-                <ShieldCheck size={20} />
+          <div className="metric-card">
+            <div className="metric-card__header">
+              <span className="metric-card__label">AI Explanations Ready</span>
+              <div className="metric-icon-wrap" style={{ color: '#A5B4FC' }}>
+                <BrainCircuit size={18} />
               </div>
             </div>
-            <div className="stat-value stat-value--highlight">
-              Active
-            </div>
-            <div className="stat-meta">MongoDB Atlas TLS &amp; zero data sharing</div>
+            <div className="metric-card__value">{explanationsCount}</div>
+            <div className="metric-card__subtext">Plain-language translations</div>
           </div>
         </div>
 
-        {/* ── Quick Action Cards ───────────────────────────────────────── */}
-        <div className="dashboard-actions">
-          <div className="action-card">
-            <div>
-              <h3>Upload a Diagnostic Lab Report</h3>
+        {/* ── Dual Report Feature Spotlight ───────────────────────────── */}
+        <div className="dashboard-quick-upload-card" onClick={() => setIsUploadOpen(true)}>
+          <div className="quick-upload-inner">
+            <div className="quick-upload-icon-pulse">
+              <GitCompare size={28} />
+            </div>
+            <div className="quick-upload-text">
+              <h3>Upload &amp; Compare Two Medical Reports</h3>
               <p>
-                Upload your Complete Blood Count, Metabolic Panel, Lipid Panel, or Thyroid results (PDF, JPEG, PNG) to receive instant plain-language explanations.
+                Drop or select up to <strong>two lab reports simultaneously</strong>. Inspect each report's independent AI explanations, 3D body twin, and side-by-side biomarker changes over time.
               </p>
             </div>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setIsUploadOpen(true)}
-            >
-              <UploadCloud size={16} />
-              <span>Upload Document</span>
-            </button>
-          </div>
-
-          <div className="action-card">
-            <div>
-              <h3>Ask Questions About Your Reports</h3>
-              <p>
-                Have questions about specific biomarkers, units, or reference intervals? Open a report to chat directly with our Google Gemini-grounded health assistant.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                if (reports.length > 0) {
-                  setSelectedReport(reports[0]);
-                  setIsDetailsOpen(true);
-                } else {
-                  setIsUploadOpen(true);
-                }
-              }}
-            >
-              <span>{reports.length > 0 ? 'Open Latest Report Chat' : 'Upload to Start Chat'}</span>
-              <ArrowRight size={16} />
+            <button type="button" className="btn btn-primary quick-upload-action-btn">
+              <span>Launch Dual Ingestion</span>
+              <ArrowRight size={15} />
             </button>
           </div>
         </div>
 
-        {/* ── User Uploaded Reports Section ───────────────────────────── */}
-        <div className="reports-section">
-          <div className="reports-section__header">
-            <div>
-              <h2>Your Medical Reports</h2>
-              <p className="reports-section__subtitle">
-                Manage, review biomarker breakdowns, and ask AI questions about your test results.
-              </p>
+        {/* ── Reports Inventory Section ────────────────────────────────── */}
+        <div className="dashboard-section-header">
+          <div className="section-title-wrap">
+            <h2>Medical Document History</h2>
+            <span className="records-count-badge">
+              {filteredReports.length} {filteredReports.length === 1 ? 'Record' : 'Records'}
+            </span>
+          </div>
+
+          {/* Search & Filter Controls */}
+          <div className="dashboard-controls-bar">
+            <div className="dashboard-search-wrap">
+              <Search size={16} className="search-icon" />
+              <input
+                type="text"
+                placeholder="Search by report filename..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="dashboard-search-input"
+              />
             </div>
 
-            <div className="reports-controls">
-              {/* Search box */}
-              <div className="reports-search">
-                <Search size={16} className="reports-search__icon" />
-                <input
-                  type="text"
-                  placeholder="Search by filename..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="reports-search__input"
-                />
-              </div>
-
-              {/* Status Filter */}
-              <div className="reports-filter">
-                <Filter size={15} className="reports-filter__icon" />
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="reports-filter__select"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="extracted">Extracted</option>
-                  <option value="uploaded">Uploaded</option>
-                  <option value="failed">Failed</option>
-                </select>
-              </div>
-
-              <button
-                type="button"
-                className="btn btn-primary btn--sm"
-                onClick={() => setIsUploadOpen(true)}
+            <div className="dashboard-filter-wrap">
+              <Filter size={15} className="filter-icon" />
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="dashboard-filter-select"
               >
-                <UploadCloud size={14} />
-                <span>Upload New</span>
-              </button>
+                <option value="all">All Statuses</option>
+                <option value="completed">Completed</option>
+                <option value="extracted">Extracted</option>
+                <option value="uploaded">Uploaded</option>
+              </select>
             </div>
           </div>
+        </div>
 
+        {/* ── Reports Grid or Empty State ─────────────────────────────── */}
+        <div className="dashboard-reports-container">
           {loadingReports ? (
-            <div className="reports-loading-state">
-              <div className="reports-spinner" />
-              <p>Loading your medical reports...</p>
+            <div className="dashboard-loading-state">
+              <div className="hud-spinner" />
+              <p>Retrieving patient documents from secure vault...</p>
             </div>
-          ) : reports.length === 0 ? (
-            <div className="reports-empty-state">
-              <div className="empty-state-icon-box">
-                <FileText size={38} />
+          ) : filteredReports.length === 0 ? (
+            <div className="dashboard-empty-hud">
+              <div className="empty-hud-target">
+                <FileText size={48} className="empty-hud-icon" />
               </div>
-              <h3>No medical reports uploaded yet</h3>
+              <h3>No Medical Documents Registered</h3>
               <p>
-                Upload your first laboratory report (PDF, PNG, JPEG) to unlock plain-language biomarker explanations and AI health chat.
+                Upload your blood test, metabolic panel, or pathology results to unlock AI explanations, 3D anatomical mapping, and comparative telemetry.
               </p>
               <button
                 type="button"
@@ -327,25 +343,12 @@ export default function DashboardPage() {
                 <span>Upload First Report</span>
               </button>
             </div>
-          ) : filteredReports.length === 0 ? (
-            <div className="reports-empty-state">
-              <h3>No reports matching "{searchQuery}"</h3>
-              <p>Try adjusting your search query or status filter.</p>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => {
-                  setSearchQuery('');
-                  setStatusFilter('all');
-                }}
-              >
-                Reset Filters
-              </button>
-            </div>
           ) : (
             <div className="reports-cards-grid">
               {filteredReports.map((report) => {
                 const valuesCount = report.extractedData?.values?.length || 0;
+                const hasExplanation = Boolean(report.educationalExplanation?.content);
+                const isSelectedForCompare = compareSelection.includes(report._id);
                 const formattedDate = report.createdAt
                   ? new Date(report.createdAt).toLocaleDateString('en-US', {
                       month: 'short',
@@ -355,7 +358,10 @@ export default function DashboardPage() {
                   : 'Recent';
 
                 return (
-                  <div key={report._id} className="report-item-card">
+                  <div
+                    key={report._id}
+                    className={`report-item-card ${isSelectedForCompare ? 'card-selected-compare' : ''}`}
+                  >
                     <div className="report-item-card__top">
                       <div className="report-item-icon">
                         <FileCheck size={20} />
@@ -376,20 +382,29 @@ export default function DashboardPage() {
                         </span>
                         <span>•</span>
                         <span>
-                          {((report.fileStorage?.sizeBytes || 0) / (1024 * 1024)).toFixed(2)} MB
+                          {(((report.fileStorage?.sizeBytes || 0) / (1024 * 1024)) || 0).toFixed(2)} MB
                         </span>
                       </div>
 
-                      {valuesCount > 0 ? (
-                        <div className="report-item-biomarkers-count">
-                          <CheckCircle2 size={13} className="text-success" />
-                          <span>{valuesCount} biomarkers extracted</span>
-                        </div>
-                      ) : (
-                        <div className="report-item-biomarkers-count text-muted">
-                          <span>Ready for AI extraction</span>
-                        </div>
-                      )}
+                      <div className="report-item-indicators">
+                        {valuesCount > 0 ? (
+                          <div className="report-item-biomarkers-count text-mint">
+                            <CheckCircle2 size={13} />
+                            <span>{valuesCount} biomarkers extracted</span>
+                          </div>
+                        ) : (
+                          <div className="report-item-biomarkers-count text-muted">
+                            <span>Ready for AI extraction</span>
+                          </div>
+                        )}
+
+                        {hasExplanation && (
+                          <div className="report-item-ai-tag">
+                            <Sparkles size={12} />
+                            <span>AI Explanation Ready</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     <div className="report-item-card__actions">
@@ -398,11 +413,24 @@ export default function DashboardPage() {
                         className="btn btn-primary btn--sm report-action-btn"
                         onClick={() => {
                           setSelectedReport(report);
+                          setSelectedSecondaryReport(null);
+                          setInitialModalSlot('report1');
                           setIsDetailsOpen(true);
                         }}
                       >
                         <Sparkles size={14} />
-                        <span>View &amp; AI Chat</span>
+                        <span>Inspect &amp; AI Chat</span>
+                      </button>
+
+                      {/* Select for comparison toggle */}
+                      <button
+                        type="button"
+                        className={`report-compare-btn ${isSelectedForCompare ? 'is-selected' : ''}`}
+                        onClick={() => toggleCompareSelect(report._id)}
+                        title={isSelectedForCompare ? 'Deselect from comparison' : 'Select to compare with another report'}
+                      >
+                        <GitCompare size={13} />
+                        <span>{isSelectedForCompare ? 'Selected' : 'Compare'}</span>
                       </button>
 
                       <button
@@ -421,6 +449,50 @@ export default function DashboardPage() {
           )}
         </div>
 
+        {/* ── Floating Comparison Launcher Bar (When Reports Selected) ── */}
+        {compareSelection.length > 0 && (
+          <div className="floating-comparison-dock" role="toolbar" aria-label="Comparison dock">
+            <div className="dock-meta-info">
+              <div className="dock-icon-badge">
+                <GitCompare size={18} />
+              </div>
+              <div className="dock-text">
+                <span className="dock-title">
+                  {compareSelection.length === 1
+                    ? '1 Report Selected for Comparison'
+                    : '2 Reports Ready for Side-by-Side Comparison'}
+                </span>
+                <span className="dock-subtext">
+                  {compareSelection.length === 1
+                    ? `Selected: "${selectedCompareReports[0]?.originalFilename}". Select a second report to compare.`
+                    : `"${selectedCompareReports[0]?.originalFilename}" vs "${selectedCompareReports[1]?.originalFilename}"`}
+                </span>
+              </div>
+            </div>
+
+            <div className="dock-actions">
+              <button
+                type="button"
+                className="dock-clear-btn"
+                onClick={() => setCompareSelection([])}
+              >
+                <X size={14} />
+                <span>Clear</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-primary dock-launch-btn"
+                disabled={compareSelection.length !== 2}
+                onClick={handleLaunchHistoricalComparison}
+              >
+                <GitCompare size={15} />
+                <span>Compare Selected Reports (2)</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* ── Upload Modal ────────────────────────────────────────────── */}
         <ReportUploadModal
           isOpen={isUploadOpen}
@@ -432,9 +504,13 @@ export default function DashboardPage() {
         <ReportDetailsModal
           isOpen={isDetailsOpen}
           report={selectedReport}
+          secondaryReport={selectedSecondaryReport}
+          initialSlot={initialModalSlot}
           onClose={() => {
             setIsDetailsOpen(false);
             setSelectedReport(null);
+            setSelectedSecondaryReport(null);
+            setInitialModalSlot('report1');
           }}
           onReportUpdated={handleReportUpdated}
         />

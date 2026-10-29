@@ -12,6 +12,7 @@
 
 import React from 'react';
 import HeroSection from '../../components/home/HeroSection';
+import AnatomyShowcaseSection from '../../components/home/AnatomyShowcaseSection';
 import FeaturesSection from '../../components/home/FeaturesSection';
 import HowItWorks from '../../components/home/HowItWorks';
 import ResponsibleUse from '../../components/home/ResponsibleUse';
@@ -22,6 +23,7 @@ export default function HomePage() {
   return (
     <main id="main-content">
       <HeroSection />
+      <AnatomyShowcaseSection />
       <FeaturesSection />
       <HowItWorks />
       <ResponsibleUse />

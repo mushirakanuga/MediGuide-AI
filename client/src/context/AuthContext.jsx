@@ -2,7 +2,7 @@
  * MediGuide AI — Authentication Context & State Provider
  *
  * Provides reactive user identity state, automatic session restoration via
- * HttpOnly cookies on page load, and login/register/logout methods.
+ * HttpOnly cookies on page load, and login/register/logout methods with reconnection resilience.
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
@@ -15,8 +15,8 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
-  // Check authenticated session on application mount
-  const checkAuth = useCallback(async () => {
+  // Check authenticated session on application mount with retry resilience
+  const checkAuth = useCallback(async (retryCount = 0) => {
     try {
       setLoading(true);
       const res = await api.get('/auth/me');
@@ -24,11 +24,23 @@ export const AuthProvider = ({ children }) => {
         setUser(res.data.user);
       }
     } catch (err) {
-      // 401 simply means unauthenticated guest user
-      setUser(null);
-      localStorage.removeItem('mediguide_token');
+      if (err.status === 401) {
+        // Explicitly unauthenticated (invalid or expired token)
+        setUser(null);
+        localStorage.removeItem('mediguide_token');
+      } else if (retryCount < 1 && localStorage.getItem('mediguide_token')) {
+        // If server had a transient database reconnect or network latency, retry once after 1200ms
+        setTimeout(() => {
+          checkAuth(retryCount + 1);
+        }, 1200);
+        return;
+      } else {
+        console.warn('Session verification warning (transient server hiccup):', err.message);
+      }
     } finally {
-      setLoading(false);
+      if (retryCount >= 0) {
+        setLoading(false);
+      }
     }
   }, []);
 

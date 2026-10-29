@@ -20,8 +20,6 @@ import {
   Search,
   Filter,
   Trash2,
-  UserCheck,
-  UserMinus,
   CheckCircle,
   AlertTriangle,
   X,
@@ -30,6 +28,8 @@ import {
   Clock,
   Activity,
   ArrowRight,
+  MessageSquareHeart,
+  Star,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import adminService from '../../services/adminService';
@@ -39,13 +39,24 @@ export default function AdminDashboardPage() {
   const { user: currentAdmin } = useAuth();
 
   // Navigation State
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'users' | 'reports' | 'diagnostics'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'users' | 'reports' | 'feedback' | 'diagnostics'
 
   // Data States
   const [stats, setStats] = useState(null);
   const [usersData, setUsersData] = useState({ users: [], pagination: { total: 0, page: 1, pages: 1 } });
   const [reportsData, setReportsData] = useState({ reports: [], pagination: { total: 0, page: 1, pages: 1 } });
   const [healthData, setHealthData] = useState(null);
+
+  // Feedback States
+  const [feedbackData, setFeedbackData] = useState({
+    feedbacks: [],
+    pagination: { total: 0, page: 1, pages: 1 },
+    metrics: { averageRating: 0, totalSubmissions: 0 },
+  });
+  const [feedbackCategoryFilter, setFeedbackCategoryFilter] = useState('');
+  const [feedbackRatingFilter, setFeedbackRatingFilter] = useState('');
+  const [feedbackSearch, setFeedbackSearch] = useState('');
+  const [feedbackPage, setFeedbackPage] = useState(1);
 
   // Loading & Filter States
   const [loading, setLoading] = useState(true);
@@ -65,7 +76,7 @@ export default function AdminDashboardPage() {
   // Modal Dialog States
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
-    type: null, // 'changeRole' | 'deleteUser' | 'deleteReport'
+    type: null, // 'deleteFeedback' | 'deleteUser' | 'deleteReport'
     data: null,
   });
 
@@ -117,18 +128,32 @@ export default function AdminDashboardPage() {
     }
   }, []);
 
+  const fetchFeedback = useCallback(async () => {
+    try {
+      const data = await adminService.getFeedback({
+        page: feedbackPage,
+        limit: 15,
+        category: feedbackCategoryFilter,
+        rating: feedbackRatingFilter,
+      });
+      if (data) setFeedbackData(data);
+    } catch (err) {
+      console.error('Failed to load feedback:', err);
+    }
+  }, [feedbackPage, feedbackCategoryFilter, feedbackRatingFilter]);
+
   const refreshAll = async () => {
     setRefreshing(true);
-    await Promise.all([fetchStats(), fetchUsers(), fetchReports(), fetchHealth()]);
+    await Promise.all([fetchStats(), fetchUsers(), fetchReports(), fetchHealth(), fetchFeedback()]);
     setRefreshing(false);
   };
 
   useEffect(() => {
     setLoading(true);
-    Promise.all([fetchStats(), fetchUsers(), fetchReports(), fetchHealth()]).finally(() => {
+    Promise.all([fetchStats(), fetchUsers(), fetchReports(), fetchHealth(), fetchFeedback()]).finally(() => {
       setLoading(false);
     });
-  }, [fetchStats, fetchUsers, fetchReports, fetchHealth]);
+  }, [fetchStats, fetchUsers, fetchReports, fetchHealth, fetchFeedback]);
 
   const showAlert = (message, type = 'success') => {
     setAlert({ message, type });
@@ -137,15 +162,13 @@ export default function AdminDashboardPage() {
 
   // ── Actions ──────────────────────────────────────────────────────────────────
 
-  const handleRoleToggle = async (targetUser) => {
-    const newRole = targetUser.role === 'admin' ? 'user' : 'admin';
+  const handleDeleteFeedback = async (feedback) => {
     try {
-      await adminService.updateUserRole(targetUser._id, newRole);
-      showAlert(`Successfully changed ${targetUser.email} role to "${newRole}".`);
-      fetchUsers();
-      fetchStats();
+      await adminService.deleteFeedback(feedback._id);
+      showAlert('Feedback record successfully removed.');
+      fetchFeedback();
     } catch (err) {
-      showAlert(err.message || 'Failed to update user role.', 'error');
+      showAlert(err.message || 'Failed to delete feedback record.', 'error');
     } finally {
       setConfirmModal({ isOpen: false, type: null, data: null });
     }
@@ -267,6 +290,18 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === 'feedback'}
+            className={`admin-tab${activeTab === 'feedback' ? ' admin-tab--active' : ''}`}
+            onClick={() => setActiveTab('feedback')}
+          >
+            <MessageSquareHeart size={18} />
+            Patient Feedback
+            <span className="admin-tab__pill">{feedbackData.pagination?.total || 0}</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === 'diagnostics'}
             className={`admin-tab${activeTab === 'diagnostics' ? ' admin-tab--active' : ''}`}
             onClick={() => setActiveTab('diagnostics')}
@@ -318,6 +353,21 @@ export default function AdminDashboardPage() {
                   <span className="admin-stat-card__value">{stats?.chats?.totalSessions ?? 0}</span>
                   <span className="admin-stat-card__meta">
                     {stats?.chats?.totalMessages ?? 0} total messages
+                  </span>
+                </div>
+              </div>
+
+              <div className="admin-stat-card">
+                <div className="admin-stat-card__icon admin-stat-card__icon--rose">
+                  <MessageSquareHeart size={24} />
+                </div>
+                <div className="admin-stat-card__body">
+                  <span className="admin-stat-card__label">Patient Feedback</span>
+                  <span className="admin-stat-card__value">
+                    ⭐ {feedbackData.metrics?.averageRating ? feedbackData.metrics.averageRating.toFixed(1) : '5.0'}
+                  </span>
+                  <span className="admin-stat-card__meta">
+                    {feedbackData.pagination?.total || 0} reviews recorded
                   </span>
                 </div>
               </div>
@@ -545,9 +595,10 @@ export default function AdminDashboardPage() {
                                           fontSize: '0.7rem',
                                           padding: '1px 6px',
                                           borderRadius: '4px',
-                                          background: '#dcfce7',
-                                          color: '#166534',
-                                          fontWeight: 'bold',
+                                          background: 'rgba(59, 130, 246, 0.12)',
+                                          color: '#60A5FA',
+                                          border: '1px solid rgba(59, 130, 246, 0.25)',
+                                          fontWeight: '600',
                                         }}
                                       >
                                         You
@@ -584,23 +635,6 @@ export default function AdminDashboardPage() {
                             </td>
                             <td style={{ textAlign: 'right' }}>
                               <div style={{ display: 'inline-flex', gap: '8px' }}>
-                                <button
-                                  type="button"
-                                  className={`admin-action-btn ${u.role === 'admin' ? 'admin-action-btn--demote' : 'admin-action-btn--promote'}`}
-                                  disabled={isSelf}
-                                  title={isSelf ? 'Cannot demote own account' : `Change role to ${u.role === 'admin' ? 'user' : 'admin'}`}
-                                  onClick={() =>
-                                    setConfirmModal({
-                                      isOpen: true,
-                                      type: 'changeRole',
-                                      data: u,
-                                    })
-                                  }
-                                >
-                                  {u.role === 'admin' ? <UserMinus size={13} /> : <UserCheck size={13} />}
-                                  {u.role === 'admin' ? 'Demote' : 'Promote'}
-                                </button>
-
                                 <button
                                   type="button"
                                   className="admin-action-btn admin-action-btn--danger"
@@ -820,6 +854,242 @@ export default function AdminDashboardPage() {
         )}
 
         {/* ══════════════════════════════════════════════════════════════════════
+            TAB: PATIENT & VISITOR FEEDBACK
+        ══════════════════════════════════════════════════════════════════════ */}
+        {activeTab === 'feedback' && (
+          <section aria-label="Patient Feedback Management">
+            {/* Filter Toolbar */}
+            <div className="admin-toolbar">
+              <div className="admin-search-box">
+                <Search size={16} color="var(--color-text-muted)" />
+                <input
+                  type="text"
+                  placeholder="Filter feedback message, user name, or email..."
+                  value={feedbackSearch}
+                  onChange={(e) => setFeedbackSearch(e.target.value)}
+                  className="admin-search-input"
+                  aria-label="Search feedback"
+                />
+                {feedbackSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setFeedbackSearch('')}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+
+              <div className="admin-filter-group">
+                <Filter size={16} color="var(--color-text-muted)" />
+                <select
+                  className="admin-select"
+                  value={feedbackCategoryFilter}
+                  onChange={(e) => {
+                    setFeedbackCategoryFilter(e.target.value);
+                    setFeedbackPage(1);
+                  }}
+                  aria-label="Filter by feedback category"
+                >
+                  <option value="">All Categories</option>
+                  <option value="3d_anatomy">🔬 3D Anatomy &amp; Organs</option>
+                  <option value="spine_scan">🦴 Orthopedic Spine Scan</option>
+                  <option value="report_analysis">📊 Report Extraction</option>
+                  <option value="ai_accuracy">🤖 AI Explanations &amp; Speech</option>
+                  <option value="feature_request">💡 Feature Suggestions</option>
+                  <option value="bug_report">🐞 Bug / Issue Reports</option>
+                  <option value="general">✨ General Experience</option>
+                </select>
+              </div>
+
+              <div className="admin-filter-group">
+                <Star size={16} color="#00f5ff" />
+                <select
+                  className="admin-select"
+                  value={feedbackRatingFilter}
+                  onChange={(e) => {
+                    setFeedbackRatingFilter(e.target.value);
+                    setFeedbackPage(1);
+                  }}
+                  aria-label="Filter by star rating"
+                >
+                  <option value="">All Ratings</option>
+                  <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+                  <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+                  <option value="3">⭐⭐⭐ 3 Stars</option>
+                  <option value="2">⭐⭐ 2 Stars</option>
+                  <option value="1">⭐ 1 Star</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Summary Metrics Banner */}
+            <div className="admin-feedback-metrics-strip">
+              <div className="metric-pill">
+                <span className="metric-label">Average Patient Rating:</span>
+                <span className="metric-val text-cyan">
+                  ⭐ {feedbackData.metrics?.averageRating ? feedbackData.metrics.averageRating.toFixed(2) : '5.00'} / 5.0
+                </span>
+              </div>
+              <div className="metric-pill">
+                <span className="metric-label">Total Submissions:</span>
+                <span className="metric-val">{feedbackData.pagination?.total || 0}</span>
+              </div>
+            </div>
+
+            {/* Feedback Table */}
+            <div className="admin-table-container">
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '180px' }}>User / Patient</th>
+                      <th style={{ width: '130px' }}>Rating</th>
+                      <th style={{ width: '160px' }}>Category</th>
+                      <th>Feedback Message</th>
+                      <th style={{ width: '180px' }}>Context &amp; Source</th>
+                      <th style={{ width: '120px' }}>Date</th>
+                      <th style={{ textAlign: 'right', width: '90px' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {feedbackData.feedbacks
+                      .filter((fb) => {
+                        if (!feedbackSearch) return true;
+                        const term = feedbackSearch.toLowerCase();
+                        return (
+                          (fb.name || '').toLowerCase().includes(term) ||
+                          (fb.email || '').toLowerCase().includes(term) ||
+                          (fb.message || '').toLowerCase().includes(term) ||
+                          (fb.context || '').toLowerCase().includes(term)
+                        );
+                      })
+                      .map((fb) => (
+                        <tr key={fb._id}>
+                          <td>
+                            <div className="admin-user-cell">
+                              <div className="admin-user-avatar feedback-avatar">
+                                {fb.name?.[0]?.toUpperCase() || fb.email?.[0]?.toUpperCase() || 'P'}
+                              </div>
+                              <div className="admin-user-details">
+                                <span className="admin-user-name">{fb.name || 'Anonymous Patient'}</span>
+                                <span className="admin-user-email">{fb.email || 'Guest Visitor'}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="admin-stars-display" title={`${fb.rating} of 5 stars`}>
+                              {[...Array(5)].map((_, i) => (
+                                <Star
+                                  key={i}
+                                  size={13}
+                                  fill={i < fb.rating ? '#00f5ff' : 'transparent'}
+                                  color={i < fb.rating ? '#00f5ff' : '#475569'}
+                                />
+                              ))}
+                              <span className="stars-num-tag">{fb.rating}.0</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className={`admin-badge badge-category-${fb.category || 'general'}`}>
+                              {fb.category === '3d_anatomy'
+                                ? '🔬 3D Anatomy'
+                                : fb.category === 'spine_scan'
+                                ? '🦴 Spine Scan'
+                                : fb.category === 'report_analysis'
+                                ? '📊 Report Analysis'
+                                : fb.category === 'ai_accuracy'
+                                ? '🤖 AI Explanations'
+                                : fb.category === 'feature_request'
+                                ? '💡 Suggestion'
+                                : fb.category === 'bug_report'
+                                ? '🐞 Bug Report'
+                                : '✨ General'}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="admin-feedback-msg-cell">
+                              <p className="admin-feedback-msg-text">{fb.message}</p>
+                            </div>
+                          </td>
+                          <td>
+                            {fb.context ? (
+                              <span className="admin-context-tag" title={fb.context}>
+                                {fb.context}
+                              </span>
+                            ) : (
+                              <span style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>—</span>
+                            )}
+                          </td>
+                          <td style={{ fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                            {new Date(fb.createdAt).toLocaleDateString(undefined, {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            })}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <button
+                              type="button"
+                              className="admin-action-btn admin-action-btn--danger"
+                              title="Delete this feedback record"
+                              onClick={() =>
+                                setConfirmModal({
+                                  isOpen: true,
+                                  type: 'deleteFeedback',
+                                  data: fb,
+                                })
+                              }
+                            >
+                              <Trash2 size={13} />
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    {feedbackData.feedbacks.length === 0 && (
+                      <tr>
+                        <td colSpan="7" style={{ textAlign: 'center', padding: '3.5rem', color: 'var(--color-text-muted)' }}>
+                          No patient feedback submissions recorded yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Feedback Pagination */}
+              {feedbackData.pagination.pages > 1 && (
+                <div className="admin-pagination">
+                  <span>
+                    Showing page {feedbackData.pagination.page} of {feedbackData.pagination.pages} ({feedbackData.pagination.total} submissions)
+                  </span>
+                  <div className="admin-pagination__buttons">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn--sm"
+                      disabled={feedbackPage <= 1}
+                      onClick={() => setFeedbackPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn--sm"
+                      disabled={feedbackPage >= feedbackData.pagination.pages}
+                      onClick={() => setFeedbackPage((p) => p + 1)}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* ══════════════════════════════════════════════════════════════════════
             TAB 4: SYSTEM & AI HEALTH
         ══════════════════════════════════════════════════════════════════════ */}
         {activeTab === 'diagnostics' && (
@@ -834,7 +1104,7 @@ export default function AdminDashboardPage() {
                 <div className="admin-diag-list">
                   <div className="admin-diag-row">
                     <span className="admin-diag-label">Server Status:</span>
-                    <span className="admin-diag-val" style={{ color: '#16a34a' }}>
+                    <span className="admin-diag-val" style={{ color: 'var(--color-success)' }}>
                       ● Online & Healthy
                     </span>
                   </div>
@@ -962,19 +1232,16 @@ export default function AdminDashboardPage() {
         {confirmModal.isOpen && (
           <div className="admin-modal-overlay" onClick={() => setConfirmModal({ isOpen: false, type: null, data: null })}>
             <div className="admin-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-              {confirmModal.type === 'changeRole' && (
+              {confirmModal.type === 'deleteFeedback' && (
                 <>
-                  <div className="admin-modal__icon-wrap admin-modal__icon-wrap--warning">
-                    <ShieldCheck size={24} />
+                  <div className="admin-modal__icon-wrap admin-modal__icon-wrap--danger">
+                    <Trash2 size={24} />
                   </div>
-                  <h3 className="admin-modal__title">Confirm Role Change</h3>
+                  <h3 className="admin-modal__title">Delete Feedback Record</h3>
                   <p className="admin-modal__text">
-                    Are you sure you want to change the role of{' '}
-                    <strong>{confirmModal.data?.email}</strong> from{' '}
-                    <strong>{confirmModal.data?.role}</strong> to{' '}
-                    <strong>{confirmModal.data?.role === 'admin' ? 'user' : 'admin'}</strong>?
-                    {confirmModal.data?.role === 'user' &&
-                      ' This will grant them complete administrator access to all patient records and platform controls.'}
+                    Are you sure you want to permanently delete this feedback submission from{' '}
+                    <strong>{confirmModal.data?.name || confirmModal.data?.email || 'Anonymous Patient'}</strong>?
+                    This action cannot be undone.
                   </p>
                   <div className="admin-modal__actions">
                     <button
@@ -987,9 +1254,10 @@ export default function AdminDashboardPage() {
                     <button
                       type="button"
                       className="btn btn-primary btn--sm"
-                      onClick={() => handleRoleToggle(confirmModal.data)}
+                      style={{ backgroundColor: 'var(--color-error)', borderColor: 'var(--color-error)' }}
+                      onClick={() => handleDeleteFeedback(confirmModal.data)}
                     >
-                      Confirm Change
+                      Delete Feedback
                     </button>
                   </div>
                 </>

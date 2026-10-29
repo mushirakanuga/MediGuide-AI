@@ -9,12 +9,6 @@
  *  - Mounts a health-check endpoint at GET /api/health
  *  - Handles unknown routes with a clear 404 JSON response
  *  - Listens on the port defined in .env (defaults to 5000)
- *
- * NOT included yet (added in future steps):
- *  - MongoDB / Mongoose connection
- *  - Authentication routes (JWT / bcrypt)
- *  - Report upload (Multer)
- *  - Gemini AI integration
  */
 
 import path from 'path';
@@ -34,6 +28,7 @@ import authRoutes from './routes/authRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import feedbackRoutes from './routes/feedbackRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -81,6 +76,9 @@ app.use('/api/chats', chatRoutes);
 
 // Mount Admin routes (/api/admin/stats, /api/admin/users, /api/admin/reports, etc.)
 app.use('/api/admin', adminRoutes);
+
+// Mount Feedback routes (/api/feedback)
+app.use('/api/feedback', feedbackRoutes);
 
 /**
  * GET /
@@ -134,9 +132,23 @@ app.use((_req, res) => {
   });
 });
 
+// ── Global Error Handler ───────────────────────────────────────────────────────
+app.use((err, _req, res, _next) => {
+  console.error('Unhandled server error:', err);
+  const status = err.status || err.statusCode || 500;
+  res.status(status).json({
+    status: 'error',
+    message: err.message || 'Internal server error',
+  });
+});
+
 // ── Start server & Database connection ─────────────────────────────────────────
 const startServer = async () => {
-  if (process.env.MONGODB_URI && !process.env.MONGODB_URI.includes('<DB_USER>')) {
+  if (
+    process.env.MONGODB_URI &&
+    !process.env.MONGODB_URI.includes('<DB_USER>') &&
+    !process.env.MONGODB_URI.includes('<username>')
+  ) {
     try {
       await connectDB();
     } catch (err) {

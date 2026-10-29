@@ -20,15 +20,15 @@ import {
   explainReport,
 } from '../controllers/chatController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
-import { uploadReportMiddleware } from '../middleware/uploadMiddleware.js';
+import { handleReportUpload } from '../middleware/uploadMiddleware.js';
 
 const router = express.Router();
 
 // Enforce authentication on all report endpoints
 router.use(requireAuth);
 
-// Direct multipart upload endpoint
-router.post('/upload', uploadReportMiddleware.single('file'), uploadReport);
+// Direct multipart upload endpoint with error handling wrapper
+router.post('/upload', handleReportUpload, uploadReport);
 
 // Report collection listing
 router.get('/', getUserReports);

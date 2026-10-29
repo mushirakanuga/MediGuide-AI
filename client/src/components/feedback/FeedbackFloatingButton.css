@@ -1,0 +1,66 @@
+/* MediGuide AI — FeedbackFloatingButton.css
+ * Sleek, unobtrusive floating feedback pill
+ */
+
+.floating-feedback-pill {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 990;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(6, 21, 36, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  border-radius: 30px;
+  padding: 8px 16px;
+  color: #f1f5f9;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 
+    0 8px 24px rgba(0, 0, 0, 0.5),
+    0 0 12px rgba(0, 245, 255, 0.15);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.floating-feedback-pill:hover {
+  background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(56, 189, 248, 0.3));
+  border-color: #00f5ff;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 
+    0 12px 30px rgba(0, 0, 0, 0.6),
+    0 0 20px rgba(0, 245, 255, 0.3);
+}
+
+.feedback-pill-icon {
+  color: #00f5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.floating-feedback-pill:hover .feedback-pill-icon {
+  transform: scale(1.15);
+}
+
+.feedback-pill-text {
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 640px) {
+  .floating-feedback-pill {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+    padding: 6px 12px;
+    font-size: 0.76rem;
+    gap: 6px;
+  }
+}
+

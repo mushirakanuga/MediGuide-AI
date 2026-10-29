@@ -5,6 +5,7 @@
  *  - Backend API base URL
  *  - withCredentials: true (enables sending and receiving secure HttpOnly cookies)
  *  - Bearer token fallback interceptor from localStorage
+ *  - FormData boundary auto-handling
  *  - Global error handling
  */
 
@@ -16,22 +17,29 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
   withCredentials: true, // MANDATORY: Sends & receives HttpOnly session cookies
-  timeout: 15000,
+  timeout: 30000, // 30s general timeout
 });
 
-// Request interceptor: attach bearer token from localStorage as fallback
+// Request interceptor: attach bearer token from localStorage and handle FormData boundaries
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('mediguide_token');
     if (token && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    // Automatically remove default Content-Type header when sending FormData
+    // so the browser sets multipart/form-data with the correct boundary parameter!
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: handle 401s and format error messages
+// Response interceptor: format error messages while preserving response payload
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -44,6 +52,7 @@ api.interceptors.response.use(
     const enhancedError = new Error(message);
     enhancedError.status = error.response?.status;
     enhancedError.data = error.response?.data;
+    enhancedError.response = error.response;
     return Promise.reject(enhancedError);
   }
 );

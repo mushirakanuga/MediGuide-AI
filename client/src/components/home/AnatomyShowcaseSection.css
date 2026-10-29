@@ -1,0 +1,213 @@
+/* MediGuide AI — AnatomyShowcaseSection.css
+ * Dedicated Homepage 3D Digital Twin & Spine Showcase Section
+ */
+
+.anatomy-showcase-section {
+  position: relative;
+  background-color: #030d17;
+  padding-block: clamp(4rem, 7vw, 6rem);
+  border-bottom: 1px solid rgba(0, 245, 255, 0.15);
+  overflow: hidden;
+}
+
+/* Background Cyber Grid */
+.anatomy-showcase-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: 
+    linear-gradient(to right, rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Header */
+.showcase-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 2.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.showcase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 245, 255, 0.1);
+  color: #00f5ff;
+  border: 1px solid rgba(0, 245, 255, 0.3);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+}
+
+.showcase-title {
+  font-family: var(--font-family-display, 'Inter', sans-serif);
+  font-size: clamp(2rem, 3.5vw, 2.85rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin: 0 0 1rem;
+  max-width: 800px;
+}
+
+.showcase-subtitle {
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  color: #94a3b8;
+  max-width: 680px;
+  line-height: 1.6;
+  margin: 0 0 1.75rem;
+}
+
+/* Scenario Switcher Pills */
+.scenario-switcher-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.scenario-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(6, 21, 36, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 8px 18px;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scenario-btn:hover {
+  border-color: rgba(0, 245, 255, 0.4);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.scenario-btn.active {
+  background: linear-gradient(135deg, rgba(0, 245, 255, 0.25), rgba(56, 189, 248, 0.35));
+  border: 1px solid #00f5ff;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(0, 245, 255, 0.25);
+  font-weight: 700;
+}
+
+/* Workspace Wrapper */
+.showcase-workspace-wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-bottom: 2rem;
+}
+
+/* Footer Strip */
+.showcase-footer-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  background: rgba(6, 21, 36, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 245, 255, 0.25);
+  border-radius: 16px;
+  padding: 18px 24px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.showcase-strip-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.strip-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.strip-sub {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.showcase-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .anatomy-showcase-section {
+    padding-block: 2.5rem 3rem;
+  }
+
+  .showcase-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .showcase-title {
+    font-size: 1.65rem;
+  }
+
+  .showcase-subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .scenario-switcher-row {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .scenario-btn {
+    flex: 1;
+    min-width: 120px;
+    justify-content: center;
+    font-size: 0.74rem;
+    padding: 6px 10px;
+  }
+
+  .showcase-footer-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .strip-title {
+    font-size: 0.88rem;
+  }
+
+  .strip-sub {
+    font-size: 0.75rem;
+  }
+
+  .showcase-cta-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 9px 18px;
+    font-size: 0.82rem;
+  }
+}
+

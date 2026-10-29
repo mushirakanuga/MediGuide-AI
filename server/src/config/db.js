@@ -24,11 +24,18 @@ export const connectDB = async () => {
     throw new Error(errorMsg);
   }
 
-  // Connection options optimized for Atlas stability and fail-fast checks
+  // Connection options optimized for Atlas stability and resilient reconnection
   const options = {
-    serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of hanging indefinitely
-    autoIndex: process.env.NODE_ENV !== 'production', // Build indexes in dev, manage externally in high-traffic prod
+    serverSelectionTimeoutMS: 15000, // Timeout after 15s for resilient reconnection over DNS/network jitter
+    connectTimeoutMS: 15000,
+    socketTimeoutMS: 45000,
+    maxIdleTimeMS: 60000, // Recycle idle pool connections before cloud NAT/firewalls drop them
+    heartbeatFrequencyMS: 10000, // Heartbeat every 10s to keep connection healthy
+    autoIndex: process.env.NODE_ENV !== 'production',
     maxPoolSize: 10, // Maintain up to 10 socket connections
+    minPoolSize: 1, // Keep at least 1 warm connection ready
+    retryWrites: true,
+    retryReads: true,
   };
 
   try {
@@ -43,14 +50,36 @@ export const connectDB = async () => {
   }
 };
 
-// ── Connection Event Listeners ─────────────────────────────────────────────────
+// ── Connection Event Listeners with Debounced Logging ──────────────────────────
+// Atlas Free/Shared clusters (M0) routinely cycle individual idle sockets in the pool.
+// Debouncing prevents momentary sub-second pool socket refreshes from flooding the console.
+
+let disconnectTimer = null;
 
 mongoose.connection.on('disconnected', () => {
-  console.warn('⚠️  [Database] Mongoose disconnected from MongoDB Atlas.');
+  if (!disconnectTimer) {
+    disconnectTimer = setTimeout(() => {
+      if (mongoose.connection.readyState !== 1) {
+        console.warn('⚠️  [Database] Mongoose disconnected from MongoDB Atlas. Driver is attempting automatic reconnection...');
+      }
+      disconnectTimer = null;
+    }, 2500);
+  }
 });
 
 mongoose.connection.on('reconnected', () => {
+  if (disconnectTimer) {
+    clearTimeout(disconnectTimer);
+    disconnectTimer = null;
+  }
   console.log('🔄  [Database] Mongoose reconnected to MongoDB Atlas.');
+});
+
+mongoose.connection.on('connected', () => {
+  if (disconnectTimer) {
+    clearTimeout(disconnectTimer);
+    disconnectTimer = null;
+  }
 });
 
 mongoose.connection.on('error', (err) => {

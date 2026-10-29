@@ -10,7 +10,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Stethoscope, Menu, X, User, LayoutDashboard, LogOut, Sparkles, ShieldCheck } from 'lucide-react';
+import { Stethoscope, Menu, X, User, LayoutDashboard, LogOut, Sparkles, ShieldCheck, MessageSquareHeart } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
@@ -97,7 +97,7 @@ export default function Navbar() {
           </span>
           <div className="navbar__brand-text">
             <span className="navbar__brand-name">MediGuide AI</span>
-            <span className="navbar__brand-tag">Health Explainer</span>
+            <span className="navbar__brand-tag">Clinical Intelligence</span>
           </div>
         </Link>
 
@@ -137,7 +137,6 @@ export default function Navbar() {
                   className={({ isActive }) =>
                     `navbar__link navbar__link--admin${isActive ? ' navbar__link--active' : ''}`
                   }
-                  style={{ color: '#5b21b6', fontWeight: 600 }}
                 >
                   <ShieldCheck size={15} style={{ marginRight: '4px' }} />
                   Admin
@@ -149,6 +148,22 @@ export default function Navbar() {
 
         {/* ── Desktop Actions (Auth-aware) ─────────────────────────────── */}
         <div className="navbar__actions">
+          <button
+            type="button"
+            className="navbar__feedback-btn"
+            onClick={() => {
+              window.dispatchEvent(
+                new CustomEvent('mediguide:open-feedback', {
+                  detail: { context: `Header Nav on ${location.pathname}` },
+                })
+              );
+            }}
+            title="Share Feedback or Suggestions"
+          >
+            <MessageSquareHeart size={14} />
+            <span>Feedback</span>
+          </button>
+
           {isAuthenticated ? (
             <div className="navbar__user-actions">
               <Link
@@ -249,7 +264,6 @@ export default function Navbar() {
                   }
                   onClick={handleNavLinkClick}
                   tabIndex={isOpen ? 0 : -1}
-                  style={{ color: '#5b21b6', fontWeight: 600 }}
                 >
                   <ShieldCheck size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
                   Admin Portal

@@ -25,9 +25,12 @@ import {
   ArrowRight,
   FlaskConical,
   Lock,
-  Search
+  Search,
+  Activity,
+  Layers,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import AnatomyWorkspace from '../../components/3d/AnatomyWorkspace';
 import './FeaturesPage.css';
 
 const SAMPLE_PANELS = {
@@ -94,6 +97,43 @@ export default function FeaturesPage() {
               MediGuide AI combines medical natural language processing, laboratory reference range mapping,
               and grounded Gemini AI to transform confusing diagnostic outputs into empowering knowledge.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Feature 00: 3D Anatomical Digital Twin & Spine Scan ───── */}
+      <section className="feature-detail-section" style={{ borderBottom: '1px solid rgba(0, 245, 255, 0.2)' }}>
+        <div className="container">
+          <div className="feature-detail__text" style={{ maxWidth: '800px', margin: '0 auto 2rem', textAlign: 'center' }}>
+            <div className="feature-detail__badge" style={{ margin: '0 auto 0.75rem' }}>
+              <Activity size={16} style={{ color: '#00F5FF' }} />
+              <span>Flagship Innovation · Real-Time 3D Digital Twin</span>
+            </div>
+            <h2 className="feature-detail__title">Interactive 3D Body &amp; Cinematic Spine</h2>
+            <p className="feature-detail__desc" style={{ marginInline: 'auto' }}>
+              Experience your health data mapped onto a realistic 3D human body. Hover and select 12 anatomical organ systems, inspect physiological functions, or launch a sequential 33-vertebra orthopedic spine scan from C1 down to the coccyx.
+            </p>
+          </div>
+
+          <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+            <AnatomyWorkspace
+              report={{
+                originalFilename: 'Clinical_Biomarker_Map.pdf',
+                extractedData: {
+                  values: [
+                    { label: 'Hemoglobin (HGB)', value: '13.2', unit: 'g/dL', referenceRange: '13.8–17.2' },
+                    { label: 'Fasting Blood Glucose', value: '92', unit: 'mg/dL', referenceRange: '70–99' },
+                    { label: 'Total Serum Cholesterol', value: '188', unit: 'mg/dL', referenceRange: '< 200' },
+                    { label: 'Serum Creatinine', value: '1.05', unit: 'mg/dL', referenceRange: '0.74–1.35' },
+                    { label: 'Alanine Aminotransferase (ALT)', value: '28', unit: 'U/L', referenceRange: '7–56' },
+                    { label: 'Serum Calcium', value: '9.4', unit: 'mg/dL', referenceRange: '8.6–10.2' },
+                    { label: '25-OH Vitamin D', value: '38', unit: 'ng/mL', referenceRange: '30–100' },
+                  ],
+                },
+              }}
+              title="Interactive Platform Showcase • 3D Anatomy Workspace"
+              subtitle="Hover over organs or switch to the Cinematic Spine scanner."
+            />
           </div>
         </div>
       </section>

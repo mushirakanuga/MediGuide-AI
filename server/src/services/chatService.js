@@ -10,6 +10,13 @@ import ChatHistory from '../models/ChatHistory.js';
 import { assertReportBelongsToUser } from './authOwnershipService.js';
 import { inMemoryChats } from '../config/memoryStore.js';
 
+export const isMongoConfigured = () =>
+  Boolean(
+    process.env.MONGODB_URI &&
+    !process.env.MONGODB_URI.includes('<DB_USER>') &&
+    !process.env.MONGODB_URI.includes('<username>')
+  );
+
 export class ChatService {
   /**
    * Create a new conversation session, optionally tied to a validated report
@@ -28,6 +35,8 @@ export class ChatService {
     // MANDATORY SECURITY CHECK:
     // If conversation is linked to a report, assert that the report belongs to authenticated user
     if (reportId) {
+
+
       await assertReportBelongsToUser(reportId, authenticatedUserId);
     }
 
@@ -40,7 +49,7 @@ export class ChatService {
       });
     }
 
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       const mockChat = {
         _id: 'chat_' + Date.now(),
         userId: authenticatedUserId,
@@ -77,7 +86,7 @@ export class ChatService {
 
     await assertReportBelongsToUser(reportId, authenticatedUserId);
 
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       const existing = Array.from(inMemoryChats.values()).find(
         (c) => c.userId === authenticatedUserId && c.reportId === reportId.toString()
       );
@@ -116,7 +125,7 @@ export class ChatService {
       throw new Error('Both chatId and authenticatedUserId are required.');
     }
 
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       const chat = inMemoryChats.get(chatId.toString());
       if (!chat || chat.userId?.toString() !== authenticatedUserId?.toString()) {
         const error = new Error('Conversation not found or access denied.');
@@ -168,7 +177,7 @@ export class ChatService {
    * @returns {Promise<Object>}
    */
   async getChatByIdScoped({ chatId, authenticatedUserId }) {
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       const chat = inMemoryChats.get(chatId.toString());
       if (!chat || chat.userId?.toString() !== authenticatedUserId?.toString()) {
         const error = new Error('Conversation not found or access denied.');
@@ -201,7 +210,7 @@ export class ChatService {
    * @returns {Promise<Array>}
    */
   async listUserChats({ authenticatedUserId, reportId = null }) {
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       return Array.from(inMemoryChats.values()).filter(
         (c) =>
           c.userId?.toString() === authenticatedUserId?.toString() &&

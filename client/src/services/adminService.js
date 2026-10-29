@@ -84,6 +84,26 @@ export const adminService = {
     const response = await api.get('/admin/health');
     return response.data?.data;
   },
+
+  /**
+   * Fetch all user feedback submissions with filters & pagination
+   * @param {Object} [params]
+   * @returns {Promise<{ feedbacks: Array, pagination: Object, metrics: Object }>}
+   */
+  async getFeedback(params = {}) {
+    const response = await api.get('/feedback', { params });
+    return response.data?.data;
+  },
+
+  /**
+   * Delete a feedback submission
+   * @param {string} feedbackId
+   * @returns {Promise<Object>}
+   */
+  async deleteFeedback(feedbackId) {
+    const response = await api.delete(`/feedback/${feedbackId}`);
+    return response.data;
+  },
 };
 
 export default adminService;

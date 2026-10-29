@@ -1,57 +1,57 @@
 /**
- * MediGuide AI — HowItWorks
+ * MediGuide AI — Professional HowItWorks
  *
- * Four-step illustrated workflow:
- *  1. Create an account or sign in
- *  2. Upload a supported laboratory report
- *  3. Review and confirm extracted test values
- *  4. Ask AI questions & prepare for doctor appointments
+ * Three-step clinical workflow:
+ *  1. Upload Report
+ *  2. Review Extracted Results
+ *  3. Understand Your Report & Doctor Prep
  */
 
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  UserPlus,
   UploadCloud,
   FileSpreadsheet,
-  MessageSquareQuote,
+  HeartPulse,
   ArrowRight,
-  CheckCircle2
+  CheckCircle2,
+  Layers
 } from 'lucide-react';
 import './HowItWorks.css';
 
 const STEPS = [
   {
     number: '01',
-    icon: UserPlus,
-    title: 'Create an account or sign in',
+    icon: UploadCloud,
+    title: 'Upload Lab Report',
     description:
-      'Set up your secure, private profile in under a minute. Your session is protected with encrypted authentication and zero data tracking.',
-    badge: 'Quick & Secure',
+      'Securely drag and drop your clinical blood tests, metabolic panels, or pathology summaries in PDF, JPEG, or PNG format with instantaneous client validation.',
+    badge: 'Multi-Format Ingestion',
+    accentColor: '#3B82F6',
+    bgLight: 'rgba(59, 130, 246, 0.12)',
+    borderColor: 'rgba(59, 130, 246, 0.28)',
   },
   {
     number: '02',
-    icon: UploadCloud,
-    title: 'Upload a supported laboratory report',
+    icon: FileSpreadsheet,
+    title: 'Review Extracted Biomarkers',
     description:
-      'Securely upload blood tests, metabolic panels, or pathology summaries in PDF, JPEG, or PNG format with instant client validation.',
-    badge: 'Multi-Format Support',
+      'MediGuide identifies measured values, physiological units, and laboratory reference intervals into an organized, interactive clinical table.',
+    badge: 'Biomarker Extraction',
+    accentColor: '#0EA5E9',
+    bgLight: 'rgba(14, 165, 233, 0.12)',
+    borderColor: 'rgba(14, 165, 233, 0.28)',
   },
   {
     number: '03',
-    icon: FileSpreadsheet,
-    title: 'Review and confirm extracted test values',
+    icon: HeartPulse,
+    title: 'Understand & Prepare for Doctor',
     description:
-      'MediGuide extracts each biomarker, measured value, unit of measurement, and normal reference interval into a clear, structured table.',
-    badge: 'Biomarker Extraction',
-  },
-  {
-    number: '04',
-    icon: MessageSquareQuote,
-    title: 'Ask AI questions & prepare for appointments',
-    description:
-      'Receive instant plain-language explanations, chat in depth about unfamiliar metrics with Gemini AI, and save tailored questions for your physician.',
-    badge: 'Health Literacy Q&A',
+      'Receive plain-language explanations powered by Gemini AI, explore unfamiliar readings, and prepare tailored questions for your physician consultation.',
+    badge: 'Patient Health Literacy',
+    accentColor: '#10B981',
+    bgLight: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.28)',
   },
 ];
 
@@ -62,27 +62,36 @@ export default function HowItWorks() {
         {/* Header */}
         <div className="how-it-works__intro">
           <div className="section-label">
-            <span aria-hidden="true">◆</span>
-            Simple 4-Step Process
+            <Layers size={14} />
+            <span>Structured 3-Step Process</span>
           </div>
           <h2 id="hiw-heading" className="section-heading how-it-works__heading">
-            How MediGuide AI transforms your lab experience.
+            How MediGuide AI simplifies complex lab results.
           </h2>
           <p className="section-body">
-            From dense clinical paperwork to crystal-clear personal health comprehension in four intuitive steps.
+            From dense diagnostic paperwork to clear personal health literacy in three simple, patient-centered steps.
           </p>
         </div>
 
-        {/* 4 Steps Grid */}
+        {/* 3 Steps Grid */}
         <div className="how-it-works__steps-grid">
-          {STEPS.map(({ number, icon: Icon, title, description, badge }, index) => (
+          {STEPS.map(({ number, icon: Icon, title, description, badge, accentColor, bgLight, borderColor }, index) => (
             <div key={number} className="hiw-step-card">
               <div className="hiw-step-card__top">
-                <span className="hiw-step-card__number">{number}</span>
+                <span className="hiw-step-card__number" style={{ color: accentColor }}>
+                  {number}
+                </span>
                 <span className="hiw-step-card__badge">{badge}</span>
               </div>
 
-              <div className="hiw-step-card__icon-box">
+              <div
+                className="hiw-step-card__icon-box"
+                style={{
+                  backgroundColor: bgLight,
+                  borderColor: borderColor,
+                  color: accentColor,
+                }}
+              >
                 <Icon size={24} strokeWidth={2.2} />
               </div>
 
@@ -90,8 +99,8 @@ export default function HowItWorks() {
               <p className="hiw-step-card__desc">{description}</p>
 
               <div className="hiw-step-card__check">
-                <CheckCircle2 size={15} />
-                <span>Step {index + 1} of 4</span>
+                <CheckCircle2 size={15} style={{ color: accentColor }} />
+                <span>Phase {index + 1} of 3</span>
               </div>
             </div>
           ))}

@@ -217,6 +217,11 @@ const reportSchema = new mongoose.Schema(
         maxlength: [100, 'Explanation model name cannot exceed 100 characters.'],
         default: null,
       },
+      processingNotes: {
+        type: String,
+        maxlength: [1000, 'Processing notes cannot exceed 1000 characters.'],
+        default: null,
+      },
       processingVersion: {
         type: String,
         maxlength: [50, 'Processing version cannot exceed 50 characters.'],

@@ -2,15 +2,17 @@
  * MediGuide AI — PublicLayout
  *
  * Shared shell for all public-facing pages.
- * Renders: Navbar → page content (via Outlet) → Footer
+ * Renders: Navbar → page content (via Outlet) → Footer → Global Feedback Controller
  *
  * The <main> element wraps the Outlet so assistive technologies
  * can identify the page's primary content region.
  */
 
-import { Outlet } from 'react-router-dom'
-import Navbar from './Navbar'
-import Footer from './Footer'
+import React from 'react';
+import { Outlet } from 'react-router-dom';
+import Navbar from './Navbar';
+import Footer from './Footer';
+import FeedbackFloatingButton from '../feedback/FeedbackFloatingButton';
 
 export default function PublicLayout() {
   return (
@@ -20,6 +22,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
+      <FeedbackFloatingButton />
     </>
-  )
+  );
 }

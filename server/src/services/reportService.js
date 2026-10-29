@@ -14,6 +14,13 @@ import Report from '../models/Report.js';
 import storageService from './storageService.js';
 import { inMemoryReports } from '../config/memoryStore.js';
 
+export const isMongoConfigured = () =>
+  Boolean(
+    process.env.MONGODB_URI &&
+    !process.env.MONGODB_URI.includes('<DB_USER>') &&
+    !process.env.MONGODB_URI.includes('<username>')
+  );
+
 export class ReportService {
   /**
    * Retrieve a single report owned by the authenticated user
@@ -28,7 +35,7 @@ export class ReportService {
       throw new Error('Both reportId and authenticatedUserId are required.');
     }
 
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       const rep = inMemoryReports.get(reportId);
       return rep && rep.userId === authenticatedUserId ? rep : null;
     }
@@ -55,7 +62,7 @@ export class ReportService {
       throw new Error('authenticatedUserId is required to list reports.');
     }
 
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       const allReports = Array.from(inMemoryReports.values()).filter(
         (r) => r.userId === authenticatedUserId && (!status || r.processingStatus === status)
       );
@@ -112,7 +119,7 @@ export class ReportService {
       originalFilename,
     });
 
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       const mockReport = {
         _id: tempReportId.toString(),
         userId: authenticatedUserId,
@@ -234,7 +241,7 @@ export class ReportService {
       throw new Error('Both reportId and authenticatedUserId are required.');
     }
 
-    if (mongoose.connection.readyState !== 1) {
+    if (!isMongoConfigured()) {
       const rep = inMemoryReports.get(reportId);
       if (!rep || rep.userId !== authenticatedUserId) {
         const error = new Error('Report not found or access denied.');
@@ -250,6 +257,7 @@ export class ReportService {
       rep.aiMetadata = {
         extractionModel: aiMetadata.extractionModel || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
         explanationModel: aiMetadata.explanationModel || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+        processingNotes: aiMetadata.processingNotes || null,
         completedAt: new Date().toISOString(),
         processingVersion: '1.0.0',
         errorCode: null,
@@ -270,6 +278,10 @@ export class ReportService {
       'aiMetadata.completedAt': new Date(),
       'aiMetadata.processingVersion': '1.0.0',
     };
+
+    if (aiMetadata.processingNotes) {
+      updateFields['aiMetadata.processingNotes'] = aiMetadata.processingNotes;
+    }
 
     if (extractedData) {
       if (extractedData.summary !== undefined) {

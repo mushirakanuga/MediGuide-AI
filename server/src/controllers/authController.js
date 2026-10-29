@@ -16,6 +16,7 @@ import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import { signAuthToken } from '../services/authOwnershipService.js';
 import { inMemoryUsers } from '../config/memoryStore.js';
+import { connectDB } from '../config/db.js';
 
 // Password strength requirement: minimum 8 characters, at least 1 letter and 1 number
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&_\-\.]{8,}$/;
@@ -27,6 +28,13 @@ const COOKIE_OPTIONS = {
   sameSite: 'lax', // Protects against Cross-Site Request Forgery (CSRF) on navigation
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
 };
+
+export const isMongoConfigured = () =>
+  Boolean(
+    process.env.MONGODB_URI &&
+    !process.env.MONGODB_URI.includes('<DB_USER>') &&
+    !process.env.MONGODB_URI.includes('<username>')
+  );
 
 /**
  * Register a new local user account
@@ -53,8 +61,8 @@ export const register = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // ── Dev / Offline Fallback when MongoDB is not connected ───────────
-    if (mongoose.connection.readyState !== 1) {
+    // ── Dev / Offline Fallback ONLY when MongoDB is not configured ───────────
+    if (!isMongoConfigured()) {
       console.log(`ℹ️  [Dev Mode] Registering ${normalizedEmail} in memory store...`);
       const existing = inMemoryUsers.get(normalizedEmail);
       if (existing) {
@@ -89,6 +97,18 @@ export const register = async (req, res) => {
         token,
         user: safeUser,
       });
+    }
+
+    // If MongoDB is configured but socket is currently closed, attempt reconnect
+    if (mongoose.connection.readyState === 0) {
+      try {
+        await connectDB();
+      } catch (dbErr) {
+        return res.status(503).json({
+          status: 'error',
+          message: 'Database connection is temporarily unavailable. Please retry in a few seconds.',
+        });
+      }
     }
 
     // 2. Check for duplicate account
@@ -156,8 +176,8 @@ export const login = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // ── Dev / Offline Fallback when MongoDB is not connected ───────────
-    if (mongoose.connection.readyState !== 1) {
+    // ── Dev / Offline Fallback ONLY when MongoDB is not configured ───────────
+    if (!isMongoConfigured()) {
       console.log(`ℹ️  [Dev Mode] Signing in ${normalizedEmail} via memory store...`);
       let user = inMemoryUsers.get(normalizedEmail);
       if (!user) {
@@ -188,6 +208,18 @@ export const login = async (req, res) => {
         token,
         user: safeUser,
       });
+    }
+
+    // If MongoDB is configured but socket is currently closed, attempt reconnect
+    if (mongoose.connection.readyState === 0) {
+      try {
+        await connectDB();
+      } catch (dbErr) {
+        return res.status(503).json({
+          status: 'error',
+          message: 'Database connection is temporarily reconnecting. Please retry in a few seconds.',
+        });
+      }
     }
 
     // 2. Query user, explicitly selecting +passwordHash (hidden by default)
@@ -282,7 +314,8 @@ export const login = async (req, res) => {
  */
 export const getMe = async (req, res) => {
   try {
-    if (mongoose.connection.readyState !== 1) {
+    // ── Dev / Offline Fallback ONLY when MongoDB is not configured ───────────
+    if (!isMongoConfigured()) {
       const user = inMemoryUsers.get(req.user.userId);
       if (user) {
         const { passwordHash: _, ...safeUser } = user;
@@ -300,6 +333,17 @@ export const getMe = async (req, res) => {
           role: req.user.role || 'user',
         },
       });
+    }
+
+    if (mongoose.connection.readyState === 0) {
+      try {
+        await connectDB();
+      } catch (dbErr) {
+        return res.status(503).json({
+          status: 'error',
+          message: 'Database connection is temporarily unavailable.',
+        });
+      }
     }
 
     let user = await User.findById(req.user.userId);

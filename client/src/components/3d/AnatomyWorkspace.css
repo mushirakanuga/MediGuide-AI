@@ -1,0 +1,292 @@
+/* MediGuide AI — AnatomyWorkspace.css
+ * Master 3D Anatomy & Spine Interactive Workspace styling
+ */
+
+.anatomy-workspace-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: radial-gradient(circle at 50% 20%, #06192d 0%, #030d17 65%, #01060b 100%);
+  border: 1px solid rgba(0, 245, 255, 0.25);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 0 50px rgba(0, 245, 255, 0.04);
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Header & Controls */
+.workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 16px;
+}
+
+.workspace-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workspace-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #00f5ff;
+  text-transform: uppercase;
+}
+
+.badge-pulse-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #00f5ff;
+  box-shadow: 0 0 8px #00f5ff;
+  animation: workspace-pulse 1.6s infinite;
+}
+
+@keyframes workspace-pulse {
+  0% { transform: scale(0.85); opacity: 0.6; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(0.85); opacity: 0.6; }
+}
+
+.workspace-heading {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.workspace-subheading {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+  max-width: 580px;
+}
+
+/* Mode Switcher Buttons */
+.workspace-mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(2, 12, 23, 0.8);
+  border: 1px solid rgba(0, 245, 255, 0.25);
+  border-radius: 28px;
+  padding: 4px;
+}
+
+.mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 22px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mode-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, rgba(0, 245, 255, 0.3), rgba(56, 189, 248, 0.4));
+  color: #ffffff;
+  border: 1px solid rgba(0, 245, 255, 0.6);
+  box-shadow: 0 0 16px rgba(0, 245, 255, 0.3);
+}
+
+/* Navigator Row */
+.workspace-navigator-row {
+  width: 100%;
+}
+
+/* Main 3D Stage & Intelligence Grid */
+.workspace-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 18px;
+  min-height: 580px;
+}
+
+.workspace-canvas-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 560px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Docked Intelligence Panel */
+.workspace-intel-dock {
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-intel-dock .anatomy-intel-panel {
+  max-width: 100%;
+  height: 100%;
+}
+
+/* Floating Toggle Button */
+.workspace-toggle-panel-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(6, 21, 36, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  border-radius: 20px;
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+}
+
+.workspace-toggle-panel-btn:hover {
+  background: rgba(0, 245, 255, 0.15);
+  border-color: #00f5ff;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 245, 255, 0.25);
+}
+
+.workspace-toggle-panel-btn.panel-is-open {
+  background: rgba(2, 12, 23, 0.7);
+  opacity: 0.75;
+}
+
+.workspace-toggle-panel-btn.panel-is-open:hover {
+  opacity: 1;
+}
+
+/* Compact layout mode (for hero or modal) */
+.anatomy-workspace-container.compact-layout {
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.anatomy-workspace-container.compact-layout .workspace-stage {
+  min-height: 480px;
+  grid-template-columns: 1fr;
+}
+
+.anatomy-workspace-container.compact-layout .workspace-canvas-stage {
+  min-height: 440px;
+}
+
+.anatomy-workspace-container.compact-layout .workspace-intel-dock {
+  margin-top: 10px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .workspace-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-canvas-stage {
+    min-height: 480px;
+  }
+
+  .workspace-intel-dock {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .anatomy-workspace-container {
+    padding: 12px;
+    border-radius: 14px;
+    gap: 12px;
+  }
+
+  .workspace-header {
+    padding-bottom: 12px;
+    gap: 10px;
+  }
+
+  .workspace-heading {
+    font-size: 1.12rem;
+  }
+
+  .workspace-subheading {
+    font-size: 0.76rem;
+  }
+
+  .workspace-mode-toggle {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .mode-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+  }
+
+  .workspace-stage {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .workspace-canvas-stage {
+    min-height: 400px;
+  }
+
+  .workspace-toggle-panel-btn {
+    top: 10px;
+    right: 10px;
+    padding: 6px 10px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .anatomy-workspace-container {
+    padding: 10px;
+  }
+
+  .workspace-canvas-stage {
+    min-height: 360px;
+  }
+
+  .workspace-toggle-panel-btn span {
+    display: none;
+  }
+
+  .workspace-toggle-panel-btn {
+    padding: 6px;
+    border-radius: 50%;
+  }
+}
+
