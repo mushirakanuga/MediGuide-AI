@@ -72,7 +72,7 @@ export default function HumanBody3D({
       powerPreference: 'high-performance',
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
     rendererRef.current = renderer;
@@ -488,17 +488,23 @@ export default function HumanBody3D({
 
     // ── Mouse & Interaction Handlers ─────────────────────────────────────────
 
+    let pointerDirty = false;
+    let isCanvasVisible = true;
+
     const handlePointerDown = (e) => {
       isDraggingRef.current = true;
       previousMousePositionRef.current = { x: e.clientX, y: e.clientY };
     };
 
-    const handlePointerMove = (e) => {
+    const handleContainerPointerMove = (e) => {
       const rect = container.getBoundingClientRect();
       const mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const mouseY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       mouseRef.current.set(mouseX, mouseY);
+      pointerDirty = true;
+    };
 
+    const handlePointerMove = (e) => {
       // Drag Rotation
       if (isDraggingRef.current) {
         const deltaX = e.clientX - previousMousePositionRef.current.x;
@@ -510,6 +516,11 @@ export default function HumanBody3D({
         );
         previousMousePositionRef.current = { x: e.clientX, y: e.clientY };
       }
+    };
+
+    const handlePointerLeave = () => {
+      mouseRef.current.set(-999, -999);
+      pointerDirty = true;
     };
 
     const handlePointerUp = () => {
@@ -532,7 +543,9 @@ export default function HumanBody3D({
     };
 
     container.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('pointermove', handlePointerMove);
+    container.addEventListener('pointermove', handleContainerPointerMove, { passive: true });
+    container.addEventListener('pointerleave', handlePointerLeave);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerup', handlePointerUp);
     container.addEventListener('click', handleClick);
     container.addEventListener('wheel', handleWheel, { passive: false });
@@ -548,13 +561,21 @@ export default function HumanBody3D({
     };
     window.addEventListener('resize', handleResize);
 
-    // ── Animation Loop ───────────────────────────────────────────────────────
-    let clock = new THREE.Clock();
+    // ── Animation Loop (pauses automatically when scrolled off-screen) ──────
+    let elapsedTime = 0;
+    let lastTimestamp = performance.now();
 
-    const animate = () => {
+    const animate = (now = performance.now()) => {
+      if (!isCanvasVisible || document.hidden) {
+        animFrameIdRef.current = null;
+        return;
+      }
+
       animFrameIdRef.current = requestAnimationFrame(animate);
 
-      const elapsedTime = clock.getElapsedTime();
+      const delta = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+      elapsedTime += delta;
 
       // 1. Smooth Camera & Body Lerping
       if (autoRotate && !isDraggingRef.current) {
@@ -583,37 +604,38 @@ export default function HumanBody3D({
       // Floating dust drift
       particles.rotation.y = elapsedTime * 0.02;
 
-      // 3. Raycasting for Organ Picking & Hover
-      raycasterRef.current.setFromCamera(mouseRef.current, camera);
-      const interactiveTargets = Object.values(organMeshesRef.current);
-      const intersects = raycasterRef.current.intersectObjects(
-        interactiveTargets,
-        true
-      );
+      // 3. Raycasting for Organ Picking & Hover (only when pointer actually moved)
+      if (pointerDirty) {
+        pointerDirty = false;
+        raycasterRef.current.setFromCamera(mouseRef.current, camera);
+        const interactiveTargets = Object.values(organMeshesRef.current);
+        const intersects = raycasterRef.current.intersectObjects(
+          interactiveTargets,
+          true
+        );
 
-      let currentHovered = null;
-      if (intersects.length > 0) {
-        // Walk up parents to find tagged organId
-        let obj = intersects[0].object;
-        while (obj && obj !== bodyGroup) {
-          if (obj.userData?.organId) {
-            currentHovered = obj.userData.organId;
-            break;
+        let currentHovered = null;
+        if (intersects.length > 0) {
+          let obj = intersects[0].object;
+          while (obj && obj !== bodyGroup) {
+            if (obj.userData?.organId) {
+              currentHovered = obj.userData.organId;
+              break;
+            }
+            obj = obj.parent;
           }
-          obj = obj.parent;
         }
-      }
 
-      // Update hover state
-      if (currentHovered !== hoveredOrganRef.current) {
-        hoveredOrganRef.current = currentHovered;
-        if (currentHovered) {
-          container.style.cursor = 'pointer';
-          const organData = ANATOMICAL_SYSTEMS[currentHovered];
-          setHoveredInfo(organData || null);
-        } else {
-          container.style.cursor = 'default';
-          setHoveredInfo(null);
+        if (currentHovered !== hoveredOrganRef.current) {
+          hoveredOrganRef.current = currentHovered;
+          if (currentHovered) {
+            container.style.cursor = 'pointer';
+            const organData = ANATOMICAL_SYSTEMS[currentHovered];
+            setHoveredInfo(organData || null);
+          } else {
+            container.style.cursor = 'default';
+            setHoveredInfo(null);
+          }
         }
       }
 
@@ -631,11 +653,11 @@ export default function HumanBody3D({
           if (child.isMesh && child.material && child.material.emissive) {
             let targetIntensity = 0.45;
             if (isSelected) {
-              targetIntensity = 1.6 + Math.sin(elapsedTime * 6) * 0.3; // Pulsing highlight
+              targetIntensity = 1.6 + Math.sin(elapsedTime * 6) * 0.3;
             } else if (isHovered) {
               targetIntensity = 1.1;
             } else if (hasAttention && highlightMarkers) {
-              targetIntensity = 0.9 + Math.sin(elapsedTime * 3) * 0.25; // Subtle warning glow
+              targetIntensity = 0.9 + Math.sin(elapsedTime * 3) * 0.25;
             }
 
             child.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -650,12 +672,42 @@ export default function HumanBody3D({
       renderer.render(scene, camera);
     };
 
-    animate();
+    const startLoop = () => {
+      if (!animFrameIdRef.current && isCanvasVisible && !document.hidden) {
+        lastTimestamp = performance.now();
+        animFrameIdRef.current = requestAnimationFrame(animate);
+      }
+    };
+
+    const visibilityObserver = 'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          ([entry]) => {
+            isCanvasVisible = Boolean(entry?.isIntersecting);
+            if (isCanvasVisible) startLoop();
+          },
+          { threshold: 0.01 }
+        )
+      : null;
+
+    visibilityObserver?.observe(container);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Render first frame immediately
+    renderer.render(scene, camera);
+    startLoop();
 
     // Cleanup
     return () => {
       if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
+      visibilityObserver?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       container.removeEventListener('pointerdown', handlePointerDown);
+      container.removeEventListener('pointermove', handleContainerPointerMove);
+      container.removeEventListener('pointerleave', handlePointerLeave);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
       container.removeEventListener('click', handleClick);

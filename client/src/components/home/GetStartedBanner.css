@@ -1,7 +1,7 @@
-/* ── Professional CTA / Get Started Banner ─────────────────────────────── */
+/* ── Mangomint-Inspired Closing CTA Banner ───────────────────────────────── */
 
 .cta-banner {
-  background-color: var(--color-bg);
+  background-color: transparent;
   padding-block: var(--section-y);
   position: relative;
   overflow: hidden;
@@ -9,102 +9,116 @@
 
 .cta-banner__card {
   position: relative;
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
-  border: 1px solid var(--color-border);
-  border-top: 1px solid rgba(186, 230, 253, 0.35);
-  border-radius: var(--radius-2xl);
-  padding: clamp(3rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);
+  background: linear-gradient(135deg, #191e49 0%, #27225e 55%, #371c5c 100%);
+  border: 1px solid rgba(242, 200, 232, 0.25);
+  border-radius: 36px;
+  padding: clamp(3rem, 6vw, 4.75rem) clamp(1.5rem, 4vw, 3.75rem);
   text-align: center;
-  color: #FFFFFF;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
-  max-width: 980px;
+  color: #fcfafa;
+  box-shadow: 0 28px 70px rgba(25, 30, 73, 0.24);
+  max-width: 1020px;
   margin-inline: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  backdrop-filter: blur(20px);
+  overflow: hidden;
 }
 
 .cta-banner__card::before {
   content: '';
   position: absolute;
-  top: -40%;
-  left: 30%;
-  width: 40%;
-  height: 80%;
-  background: radial-gradient(ellipse, rgba(56, 189, 248, 0.45) 0%, transparent 70%);
+  top: -45%;
+  left: 25%;
+  width: 50%;
+  height: 90%;
+  background: radial-gradient(ellipse, rgba(188, 38, 155, 0.38) 0%, transparent 70%);
   pointer-events: none;
-  filter: blur(40px);
+  filter: blur(50px);
 }
 
 .cta-banner__badge {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.35rem 0.9rem;
-  background: rgba(37, 99, 235, 0.18);
-  color: #BAE6FD;
-  border: 1px solid rgba(186, 230, 253, 0.30);
+  padding: 0.45rem 1rem;
+  background: rgba(242, 200, 232, 0.16);
+  color: #f2c8e8;
+  border: 1px solid rgba(242, 200, 232, 0.30);
   border-radius: var(--radius-full);
+  font-family: var(--font-family-mono);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   margin-bottom: 1.5rem;
 }
 
 .cta-banner__heading {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-family-display);
-  font-size: clamp(2.2rem, 4.2vw, 3.2rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.15;
   max-width: 22ch;
   margin-bottom: 1.25rem;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .cta-banner__text {
-  font-size: 1.1rem;
-  line-height: 1.7;
-  color: var(--color-text-secondary);
+  position: relative;
+  z-index: 1;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: rgba(252, 250, 250, 0.84);
   max-width: 54ch;
   margin-bottom: 2.25rem;
 }
 
 .cta-banner__actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
+  gap: 1rem;
+  margin-bottom: 2.25rem;
 }
 
 .cta-banner__features {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 2rem;
   flex-wrap: wrap;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .cta-feature-item {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.85rem;
-  color: #94A3B8;
+  font-size: 0.875rem;
+  color: #f2c8e8;
   font-weight: 500;
 }
 
 .cta-feature-item svg {
-  color: #BAE6FD;
+  color: #f2c8e8;
 }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
+  .cta-banner__card {
+    border-radius: 26px;
+  }
+
   .cta-banner__actions {
     flex-direction: column;
     width: 100%;

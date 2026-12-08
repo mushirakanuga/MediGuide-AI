@@ -83,8 +83,8 @@ export default function AnatomyIntelligencePanel({
           <div
             className="intel-organ-dot"
             style={{
-              backgroundColor: organProfile.color || '#00f5ff',
-              boxShadow: `0 0 10px ${organProfile.color || '#00f5ff'}`,
+              backgroundColor: organProfile.color || '#bc269b',
+              boxShadow: `0 0 10px ${organProfile.color || '#bc269b'}`,
             }}
           />
           <h3 className="intel-organ-name">{organProfile.name}</h3>

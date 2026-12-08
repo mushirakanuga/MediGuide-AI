@@ -9,9 +9,9 @@
  * - Smooth mode switching between Full Body and Spine
  */
 
-import React, { useState, useCallback } from 'react';
-import HumanBody3D from './HumanBody3D';
-import SpineViewer3D from './SpineViewer3D';
+import React, { useState, useCallback, lazy, Suspense } from 'react';
+const HumanBody3D = lazy(() => import('./HumanBody3D'));
+const SpineViewer3D = lazy(() => import('./SpineViewer3D'));
 import AnatomyNavigator from './AnatomyNavigator';
 import AnatomyIntelligencePanel from './AnatomyIntelligencePanel';
 import {
@@ -105,19 +105,40 @@ export default function AnatomyWorkspace({
       <div className="workspace-stage">
         {/* 3D Canvas Area */}
         <div className="workspace-canvas-stage">
-          {viewMode === 'body' ? (
-            <HumanBody3D
-              selectedOrgan={selectedOrgan}
-              onSelectOrgan={handleSelectOrgan}
-              report={report}
-            />
-          ) : (
-            <SpineViewer3D
-              onSelectVertebra={(vert) => {
-                // Vertebra selected inside spine viewer
-              }}
-            />
-          )}
+          <Suspense
+            fallback={
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  minHeight: '500px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#e8d3ff',
+                  fontSize: '0.9rem',
+                  fontWeight: 600,
+                  letterSpacing: '0.02em',
+                }}
+              >
+                Loading 3D anatomical viewer…
+              </div>
+            }
+          >
+            {viewMode === 'body' ? (
+              <HumanBody3D
+                selectedOrgan={selectedOrgan}
+                onSelectOrgan={handleSelectOrgan}
+                report={report}
+              />
+            ) : (
+              <SpineViewer3D
+                onSelectVertebra={(vert) => {
+                  // Vertebra selected inside spine viewer
+                }}
+              />
+            )}
+          </Suspense>
 
           {/* Floating Action to Toggle Intelligence Panel */}
           <button

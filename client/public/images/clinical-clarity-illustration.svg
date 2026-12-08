@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" fill="none">
+  <defs>
+    <linearGradient id="bgWash" x1="0" y1="0" x2="640" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2c8e8" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#fcfafa" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#e8d3ff" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="magentaGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bc269b"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <filter id="softCardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#191e49" flood-opacity="0.09"/>
+    </filter>
+    <filter id="pillShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#bc269b" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- Soft Pastel Canvas -->
+  <rect width="640" height="420" rx="30" fill="url(#bgWash)" />
+  <circle cx="110" cy="95" r="88" fill="#f2c8e8" fill-opacity="0.45" />
+  <circle cx="545" cy="315" r="105" fill="#e8d3ff" fill-opacity="0.55" />
+
+  <!-- Main Lab Report Card -->
+  <g filter="url(#softCardShadow)">
+    <rect x="132" y="54" width="376" height="312" rx="28" fill="#ffffff" stroke="#e9e6ee" stroke-width="1.5"/>
+  </g>
+
+  <!-- Top Card Header -->
+  <rect x="164" y="84" width="44" height="44" rx="14" fill="#f0d7ef"/>
+  <path d="M186 96V116M176 106H196" stroke="#bc269b" stroke-width="3.2" stroke-linecap="round"/>
+  <rect x="224" y="90" width="142" height="12" rx="6" fill="#191e49"/>
+  <rect x="224" y="110" width="94" height="8" rx="4" fill="#191e49" fill-opacity="0.22"/>
+  <rect x="406" y="92" width="70" height="24" rx="12" fill="#39c06f" fill-opacity="0.16"/>
+  <circle cx="420" cy="104" r="4" fill="#39c06f"/>
+  <rect x="430" y="100" width="34" height="8" rx="4" fill="#1f8449"/>
+
+  <!-- Divider -->
+  <line x1="164" y1="146" x2="476" y2="146" stroke="#e9e6ee" stroke-width="1.5"/>
+
+  <!-- Biomarker Row 1 -->
+  <rect x="164" y="164" width="312" height="48" rx="14" fill="#fcfafa" stroke="#e9e6ee" stroke-width="1.2"/>
+  <circle cx="188" cy="188" r="8" fill="#39c06f" fill-opacity="0.22"/>
+  <circle cx="188" cy="188" r="4" fill="#39c06f"/>
+  <rect x="208" y="180" width="108" height="8" rx="4" fill="#191e49" fill-opacity="0.82"/>
+  <rect x="208" y="194" width="68" height="6" rx="3" fill="#191e49" fill-opacity="0.24"/>
+  <rect x="394" y="178" width="66" height="20" rx="10" fill="#e8f8ef"/>
+  <rect x="406" y="185" width="42" height="6" rx="3" fill="#39c06f"/>
+
+  <!-- Biomarker Row 2 -->
+  <rect x="164" y="224" width="312" height="48" rx="14" fill="#fcfafa" stroke="#e9e6ee" stroke-width="1.2"/>
+  <circle cx="188" cy="248" r="8" fill="#bc269b" fill-opacity="0.18"/>
+  <circle cx="188" cy="248" r="4" fill="#bc269b"/>
+  <rect x="208" y="240" width="126" height="8" rx="4" fill="#191e49" fill-opacity="0.82"/>
+  <rect x="208" y="254" width="84" height="6" rx="3" fill="#191e49" fill-opacity="0.24"/>
+  <rect x="394" y="238" width="66" height="20" rx="10" fill="#f0d7ef"/>
+  <rect x="406" y="245" width="42" height="6" rx="3" fill="#bc269b"/>
+
+  <!-- Trend Waveform Box -->
+  <rect x="164" y="286" width="312" height="56" rx="14" fill="#f7f2f8"/>
+  <path d="M184 324 C214 324, 224 298, 256 306 C288 314, 304 326, 336 304 C368 282, 396 318, 456 298" stroke="url(#magentaGrad)" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="256" cy="306" r="5" fill="#ffffff" stroke="#bc269b" stroke-width="2.5"/>
+  <circle cx="336" cy="304" r="5" fill="#ffffff" stroke="#bc269b" stroke-width="2.5"/>
+  <circle cx="456" cy="298" r="5.5" fill="#bc269b"/>
+
+  <!-- Floating AI Insight Pill (Left) -->
+  <g filter="url(#pillShadow)">
+    <rect x="48" y="206" width="146" height="58" rx="22" fill="#ffffff" stroke="#f2c8e8" stroke-width="1.5"/>
+    <circle cx="78" cy="235" r="14" fill="#bc269b"/>
+    <path d="M78 227L80.2 232.8L86 235L80.2 237.2L78 243L75.8 237.2L70 235L75.8 232.8Z" fill="#ffffff"/>
+    <rect x="102" y="225" width="72" height="8" rx="4" fill="#191e49"/>
+    <rect x="102" y="239" width="54" height="6" rx="3" fill="#191e49" fill-opacity="0.32"/>
+  </g>
+
+  <!-- Floating Doctor Prep Pill (Right) -->
+  <g filter="url(#softCardShadow)">
+    <rect x="454" y="138" width="142" height="58" rx="22" fill="#191e49"/>
+    <circle cx="484" cy="167" r="14" fill="#f2c8e8"/>
+    <path d="M478 167L482 171L490 163" stroke="#191e49" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="508" y="157" width="66" height="8" rx="4" fill="#fcfafa"/>
+    <rect x="508" y="171" width="48" height="6" rx="3" fill="#f2c8e8" fill-opacity="0.72"/>
+  </g>
+</svg>
+

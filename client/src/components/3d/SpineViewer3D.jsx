@@ -116,7 +116,7 @@ export default function SpineViewer3D({ onSelectVertebra = null }) {
       powerPreference: 'high-performance',
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.4;
     rendererRef.current = renderer;
@@ -307,14 +307,24 @@ export default function SpineViewer3D({ onSelectVertebra = null }) {
     };
     window.addEventListener('resize', handleResize);
 
-    // ── Animation Loop ───────────────────────────────────────────────────────
-    let clock = new THREE.Clock();
+    // ── Animation Loop (throttled state updates + off-screen pause) ────────
+    let elapsed = 0;
+    let lastTimestamp = performance.now();
+    let lastReportedPct = -1;
+    let lastReportedIdx = -1;
+    let isCanvasVisible = true;
 
-    const animate = () => {
+    const animate = (now = performance.now()) => {
+      if (!isCanvasVisible || document.hidden) {
+        animFrameIdRef.current = null;
+        return;
+      }
+
       animFrameIdRef.current = requestAnimationFrame(animate);
 
-      const delta = clock.getDelta();
-      const elapsed = clock.getElapsedTime();
+      const delta = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+      elapsed += delta;
 
       // 1. Smooth rotation
       spineGroup.rotation.y = spineRotationRef.current.y;
@@ -330,7 +340,12 @@ export default function SpineViewer3D({ onSelectVertebra = null }) {
         if (scanProgressRef.current > 1.1) {
           scanProgressRef.current = 0; // Loop scanning
         }
-        setScanProgress(Math.min(1, scanProgressRef.current));
+        const clamped = Math.min(1, scanProgressRef.current);
+        const pct = Math.round(clamped * 25); // Update UI ~25 times per sweep instead of 60fps
+        if (pct !== lastReportedPct) {
+          lastReportedPct = pct;
+          setScanProgress(clamped);
+        }
       }
 
       // Position laser line (from y = 2.4 down to -1.1)
@@ -343,11 +358,12 @@ export default function SpineViewer3D({ onSelectVertebra = null }) {
       const totalV = ALL_VERTEBRAE.length;
       const activeIdx = Math.floor(scanProgressRef.current * totalV);
 
-      if (activeIdx >= 0 && activeIdx < totalV) {
+      if (activeIdx >= 0 && activeIdx < totalV && activeIdx !== lastReportedIdx) {
+        lastReportedIdx = activeIdx;
         setCurrentLevelInfo(ALL_VERTEBRAE[activeIdx]);
       }
 
-      ALL_VERTEBRAE.forEach((vert, idx) => {
+      ALL_VERTEBRAE.forEach((vert) => {
         const item = vertebraMeshesRef.current[vert.id];
         if (!item) return;
 
@@ -357,11 +373,11 @@ export default function SpineViewer3D({ onSelectVertebra = null }) {
 
         let targetEmissive = 0.15;
         if (isSelected) {
-          targetEmissive = 1.8 + Math.sin(elapsed * 8) * 0.4; // Neon pulse
+          targetEmissive = 1.8 + Math.sin(elapsed * 8) * 0.4;
         } else if (isCurrentLaser) {
-          targetEmissive = 1.6; // Peak laser hit
+          targetEmissive = 1.6;
         } else if (isScanned) {
-          targetEmissive = 0.75; // Active illuminated bone
+          targetEmissive = 0.75;
         }
 
         item.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -373,7 +389,6 @@ export default function SpineViewer3D({ onSelectVertebra = null }) {
         if (isSelected || isCurrentLaser) {
           item.material.emissive.setHex(0x00f5ff);
         } else if (isScanned) {
-          // Region colors
           if (vert.region === 'cervical') item.material.emissive.setHex(0x00e5ff);
           else if (vert.region === 'thoracic') item.material.emissive.setHex(0x38bdf8);
           else if (vert.region === 'lumbar') item.material.emissive.setHex(0x60a5fa);
@@ -389,10 +404,37 @@ export default function SpineViewer3D({ onSelectVertebra = null }) {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const startLoop = () => {
+      if (!animFrameIdRef.current && isCanvasVisible && !document.hidden) {
+        lastTimestamp = performance.now();
+        animFrameIdRef.current = requestAnimationFrame(animate);
+      }
+    };
+
+    const visibilityObserver = 'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          ([entry]) => {
+            isCanvasVisible = Boolean(entry?.isIntersecting);
+            if (isCanvasVisible) startLoop();
+          },
+          { threshold: 0.01 }
+        )
+      : null;
+
+    visibilityObserver?.observe(container);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    renderer.render(scene, camera);
+    startLoop();
 
     return () => {
       if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
+      visibilityObserver?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       container.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);

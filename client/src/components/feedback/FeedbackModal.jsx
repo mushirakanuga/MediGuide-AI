@@ -180,7 +180,7 @@ export default function FeedbackModal({ isOpen, onClose, initialContext = '', in
                       onClick={() => setRating(starVal)}
                       aria-label={`${starVal} star${starVal > 1 ? 's' : ''}`}
                     >
-                      <Star size={24} fill={isFilled ? '#00f5ff' : 'transparent'} />
+                      <Star size={24} fill={isFilled ? '#bc269b' : 'transparent'} />
                     </button>
                   );
                 })}

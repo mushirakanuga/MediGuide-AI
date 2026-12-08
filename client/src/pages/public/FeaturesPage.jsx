@@ -102,11 +102,11 @@ export default function FeaturesPage() {
       </section>
 
       {/* ── Feature 00: 3D Anatomical Digital Twin & Spine Scan ───── */}
-      <section className="feature-detail-section" style={{ borderBottom: '1px solid rgba(0, 245, 255, 0.2)' }}>
+      <section className="feature-detail-section" style={{ borderBottom: '1px solid var(--color-muted-line)' }}>
         <div className="container">
           <div className="feature-detail__text" style={{ maxWidth: '800px', margin: '0 auto 2rem', textAlign: 'center' }}>
             <div className="feature-detail__badge" style={{ margin: '0 auto 0.75rem' }}>
-              <Activity size={16} style={{ color: '#00F5FF' }} />
+              <Activity size={16} style={{ color: 'var(--color-primary)' }} />
               <span>Flagship Innovation · Real-Time 3D Digital Twin</span>
             </div>
             <h2 className="feature-detail__title">Interactive 3D Body &amp; Cinematic Spine</h2>

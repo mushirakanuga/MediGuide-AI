@@ -13,10 +13,12 @@ import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import FeedbackFloatingButton from '../feedback/FeedbackFloatingButton';
+import ScrollExpandObserver from './ScrollExpandObserver';
 
 export default function PublicLayout() {
   return (
     <>
+      <ScrollExpandObserver />
       <Navbar />
       <main id="main-content" tabIndex={-1}>
         <Outlet />

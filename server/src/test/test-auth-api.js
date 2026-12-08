@@ -61,6 +61,9 @@ async function runAuthTests() {
   // In-memory mock database store for User
   let mockUsers = [];
 
+  // Mock readyState to 1 so unit tests execute against mocked models without network connection
+  Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true, writable: true });
+
   const originalUserFindOne = User.findOne;
   const originalUserCreate = User.create;
   const originalUserFindById = User.findById;

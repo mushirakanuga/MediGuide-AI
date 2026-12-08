@@ -24,11 +24,11 @@ export default function ProtectedRoute({ children, requiredRole }) {
           justifyContent: 'center',
           minHeight: '60vh',
           gap: '1rem',
-          color: 'var(--color-text-secondary, #64748b)',
+          color: 'var(--color-text-secondary)',
         }}
         aria-live="polite"
       >
-        <Loader2 className="animate-spin" size={36} color="var(--color-primary, #0284c7)" />
+        <Loader2 className="animate-spin" size={36} color="var(--color-primary)" />
         <p style={{ fontSize: '0.95rem', fontWeight: 500 }}>Verifying secure session...</p>
       </div>
     );
@@ -43,8 +43,8 @@ export default function ProtectedRoute({ children, requiredRole }) {
   if (requiredRole && user.role !== requiredRole) {
     return (
       <div className="container" style={{ padding: '4rem 1rem', textAlign: 'center' }}>
-        <h2 style={{ color: '#ef4444', marginBottom: '1rem' }}>Access Restricted</h2>
-        <p style={{ color: '#64748b', marginBottom: '2rem' }}>
+        <h2 style={{ color: 'var(--color-error)', marginBottom: '1rem' }}>Access Restricted</h2>
+        <p style={{ color: 'var(--color-text-secondary)', marginBottom: '2rem' }}>
           Your account role ({user.role}) does not have permission to access this area.
         </p>
         <a href="/dashboard" className="btn btn-primary">

@@ -18,7 +18,8 @@ export const isMongoConfigured = () =>
   Boolean(
     process.env.MONGODB_URI &&
     !process.env.MONGODB_URI.includes('<DB_USER>') &&
-    !process.env.MONGODB_URI.includes('<username>')
+    !process.env.MONGODB_URI.includes('<username>') &&
+    mongoose.connection.readyState === 1
   );
 
 export class ReportService {
@@ -171,6 +172,16 @@ export class ReportService {
    * @returns {Promise<{ downloadUrl: string, expiresIn: number }>}
    */
   async getSecureDownloadUrl({ reportId, authenticatedUserId }) {
+    if (!isMongoConfigured()) {
+      const rep = inMemoryReports.get(reportId);
+      if (!rep || rep.userId !== authenticatedUserId) {
+        const error = new Error('Report not found or access denied.');
+        error.statusCode = 404;
+        throw error;
+      }
+      return storageService.generatePresignedDownloadUrl(rep.fileStorage.objectKey);
+    }
+
     // Verify ownership directly in the find query
     const report = await Report.findOne({
       _id: reportId,

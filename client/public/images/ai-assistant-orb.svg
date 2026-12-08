@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <defs>
+    <radialGradient id="orbBg" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#f2c8e8"/>
+      <stop offset="85%" stop-color="#e8d3ff"/>
+      <stop offset="100%" stop-color="#bc269b"/>
+    </radialGradient>
+    <linearGradient id="orbRibbon" x1="20" y1="20" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#bc269b"/>
+      <stop offset="55%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#191e49"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="120" fill="#fcfafa"/>
+  <circle cx="120" cy="120" r="102" fill="url(#orbBg)"/>
+  <path d="M52 128C72 78 158 64 188 110C208 140 168 188 112 178C72 170 42 154 52 128Z" fill="url(#orbRibbon)" fill-opacity="0.24"/>
+  <path d="M120 76L129.5 110.5L164 120L129.5 129.5L120 164L110.5 129.5L76 120L110.5 110.5Z" fill="#ffffff"/>
+  <circle cx="120" cy="120" r="12" fill="#bc269b"/>
+  <circle cx="120" cy="120" r="5" fill="#ffffff"/>
+</svg>
+

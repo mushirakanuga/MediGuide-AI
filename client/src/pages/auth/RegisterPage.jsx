@@ -188,23 +188,23 @@ export default function RegisterPage() {
           <div className="password-requirements" aria-live="polite">
             <div className="password-requirements-title">Password must contain:</div>
             <div className={`req-item ${hasLength ? 'valid' : ''}`}>
-              {hasLength ? <Check size={14} color="#15803d" /> : <span style={{ width: 14 }}>•</span>}
+              {hasLength ? <Check size={14} color="var(--color-success)" /> : <span style={{ width: 14 }}>•</span>}
               <span>At least 8 characters</span>
             </div>
             <div className={`req-item ${hasLetter ? 'valid' : ''}`}>
-              {hasLetter ? <Check size={14} color="#15803d" /> : <span style={{ width: 14 }}>•</span>}
+              {hasLetter ? <Check size={14} color="var(--color-success)" /> : <span style={{ width: 14 }}>•</span>}
               <span>At least one letter</span>
             </div>
             <div className={`req-item ${hasNumber ? 'valid' : ''}`}>
-              {hasNumber ? <Check size={14} color="#15803d" /> : <span style={{ width: 14 }}>•</span>}
+              {hasNumber ? <Check size={14} color="var(--color-success)" /> : <span style={{ width: 14 }}>•</span>}
               <span>At least one number</span>
             </div>
             {confirmPassword.length > 0 && (
               <div className={`req-item ${passwordsMatch ? 'valid' : ''}`}>
                 {passwordsMatch ? (
-                  <Check size={14} color="#15803d" />
+                  <Check size={14} color="var(--color-success)" />
                 ) : (
-                  <X size={14} color="#dc2626" />
+                  <X size={14} color="var(--color-error)" />
                 )}
                 <span>Passwords match</span>
               </div>

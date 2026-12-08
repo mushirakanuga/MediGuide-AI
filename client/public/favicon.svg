@@ -1,40 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <defs>
-    <!-- Background rounded square gradient -->
     <linearGradient id="mediguide-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0284c7"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+      <stop offset="0%" stop-color="#bc269b"/>
+      <stop offset="100%" stop-color="#191e49"/>
     </linearGradient>
 
-    <!-- Medical cross teal gradient -->
     <linearGradient id="mediguide-cross" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#0ea5e9"/>
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f2c8e8"/>
     </linearGradient>
 
-    <!-- Soft glow / shadow filter -->
     <filter id="mediguide-shadow" x="0" y="2" width="64" height="64" filterUnits="userSpaceOnUse">
-      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0284c7" flood-opacity="0.35"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#191e49" flood-opacity="0.28"/>
     </filter>
   </defs>
 
-  <!-- Base App Icon Container with rounded corners -->
-  <rect width="64" height="64" rx="16" fill="url(#mediguide-bg)" />
+  <rect width="64" height="64" rx="18" fill="url(#mediguide-bg)" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="17.25" stroke="#f2c8e8" stroke-width="1.5" stroke-opacity="0.45" />
 
-  <!-- Subtle inner border for premium depth -->
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.3" />
-
-  <!-- Medical Cross / Shield Base -->
   <g filter="url(#mediguide-shadow)">
-    <!-- Vertical Cross Bar -->
-    <rect x="27" y="15" width="10" height="34" rx="4" fill="url(#mediguide-cross)" />
-    <!-- Horizontal Cross Bar -->
-    <rect x="15" y="27" width="34" height="10" rx="4" fill="url(#mediguide-cross)" />
+    <rect x="27" y="15" width="10" height="34" rx="5" fill="url(#mediguide-cross)" />
+    <rect x="15" y="27" width="34" height="10" rx="5" fill="url(#mediguide-cross)" />
   </g>
 
-  <!-- Dynamic AI Sparkle / Pulse Center Accent -->
-  <circle cx="32" cy="32" r="4.5" fill="#ffffff" />
-
-  <!-- AI Intelligence Pulse Sparkle in top right corner -->
-  <path d="M48 10L49.5 14.5L54 16L49.5 17.5L48 22L46.5 17.5L42 16L46.5 14.5Z" fill="#38bdf8" />
+  <circle cx="32" cy="32" r="4.5" fill="#bc269b" />
+  <path d="M48 10L49.5 14.5L54 16L49.5 17.5L48 22L46.5 17.5L42 16L46.5 14.5Z" fill="#f2c8e8" />
 </svg>

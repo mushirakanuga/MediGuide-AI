@@ -14,7 +14,8 @@ export const isMongoConfigured = () =>
   Boolean(
     process.env.MONGODB_URI &&
     !process.env.MONGODB_URI.includes('<DB_USER>') &&
-    !process.env.MONGODB_URI.includes('<username>')
+    !process.env.MONGODB_URI.includes('<username>') &&
+    mongoose.connection.readyState === 1
   );
 
 export class ChatService {

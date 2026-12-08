@@ -382,7 +382,7 @@ export default function AdminDashboardPage() {
                     {stats?.aiService?.model || 'gemini-3.5-flash-lite'}
                   </span>
                   <span className="admin-stat-card__meta">
-                    Status: <strong style={{ color: stats?.aiService?.status === 'operational' ? '#145a43' : '#d97706' }}>
+                    Status: <strong style={{ color: stats?.aiService?.status === 'operational' ? 'var(--color-success-text)' : 'var(--color-warning-text)' }}>
                       {stats?.aiService?.status === 'operational' ? 'Operational' : 'Key Unconfigured'}
                     </strong>
                   </span>
@@ -596,7 +596,7 @@ export default function AdminDashboardPage() {
                                           padding: '1px 6px',
                                           borderRadius: '4px',
                                           background: 'rgba(59, 130, 246, 0.12)',
-                                          color: '#60A5FA',
+                                          color: 'var(--color-primary)',
                                           border: '1px solid rgba(59, 130, 246, 0.25)',
                                           fontWeight: '600',
                                         }}
@@ -904,7 +904,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="admin-filter-group">
-                <Star size={16} color="#00f5ff" />
+                <Star size={16} color="var(--color-primary)" />
                 <select
                   className="admin-select"
                   value={feedbackRatingFilter}
@@ -984,8 +984,8 @@ export default function AdminDashboardPage() {
                                 <Star
                                   key={i}
                                   size={13}
-                                  fill={i < fb.rating ? '#00f5ff' : 'transparent'}
-                                  color={i < fb.rating ? '#00f5ff' : '#475569'}
+                                  fill={i < fb.rating ? '#bc269b' : 'transparent'}
+                                  color={i < fb.rating ? '#bc269b' : '#c9c5d6'}
                                 />
                               ))}
                               <span className="stars-num-tag">{fb.rating}.0</span>
@@ -1145,7 +1145,7 @@ export default function AdminDashboardPage() {
                     <span
                       className="admin-diag-val"
                       style={{
-                        color: healthData?.database?.connected ? '#16a34a' : '#d97706',
+                        color: healthData?.database?.connected ? 'var(--color-success-text)' : 'var(--color-warning-text)',
                       }}
                     >
                       {healthData?.database?.connected ? 'Connected' : 'In-Memory Fallback'}
@@ -1184,7 +1184,7 @@ export default function AdminDashboardPage() {
                     <span
                       className="admin-diag-val"
                       style={{
-                        color: healthData?.aiEngine?.apiKeyPresent ? '#16a34a' : '#dc2626',
+                        color: healthData?.aiEngine?.apiKeyPresent ? 'var(--color-success-text)' : 'var(--color-error-text)',
                       }}
                     >
                       {healthData?.aiEngine?.apiKeyPresent ? 'Configured & Verified' : 'Missing in .env'}

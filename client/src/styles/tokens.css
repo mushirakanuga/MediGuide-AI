@@ -1,211 +1,223 @@
 /*
- * MediGuide AI — Professional Clinical Intelligence Design Token System
+ * MediGuide AI — Mangomint-Inspired Clinical Wellness Design Token System
  * ─────────────────────────────────────────────────────────────────────────────
- * Theme: Blue, White, Pale Blue, and Slate
- *  - Blue: #2563EB / #1D4ED8 / #3B82F6 (Primary Authoritative Sapphire)
- *  - White: #FFFFFF (Crisp Contrast & Pure Light)
- *  - Pale Blue: #BAE6FD / #E0F2FE / #7DD3FC (Luminous Ice / Sky Mist)
- *  - Slate: #0B0F19 / #0F172A / #1E293B / #334155 / #94A3B8 / #CBD5E1 (Refined Slate Foundations)
+ * Palette & Philosophy:
+ *  - Primary:     #bc269b (Signature Magenta — primary CTAs, active highlights)
+ *  - Secondary:   #191e49 (Deep Indigo — core text, navigation, structural anchors)
+ *  - Surface:     #fcfafa (Warm Off-White backdrop)
+ *  - Neutral:     #ffffff (Crisp White cards, inputs, secondary buttons)
+ *  - Accent Soft: #f2c8e8 (Pale Pink wash for chips & soft highlights)
+ *  - Accent Wash: #e8d3ff (Lavender tint for ambient hero/section gradients)
+ *  - Muted Line:  #e9e6ee (Subtle borders & dividers)
+ *  - Status:      #39c06f (Success) / #f5b84b (Warning) / #e24b5b (Error)
  */
 
 :root {
 
-  /* ── 1. Brand & Clinical Accents ────────────────────────────────────────── */
+  /* ── 1. Brand & Wellness Accents ────────────────────────────────────────── */
 
-  /* Primary Brand: Clinical Sapphire Blue */
-  --color-primary:             #2563EB;
-  --color-primary-hover:       #3B82F6;
-  --color-primary-active:      #1D4ED8;
-  --color-primary-light:       rgba(37, 99, 235, 0.15);
-  --color-primary-lighter:     rgba(37, 99, 235, 0.08);
-  --color-primary-glow:        rgba(37, 99, 235, 0.35);
+  --color-primary:             #bc269b;
+  --color-primary-hover:       #a91f8c;
+  --color-primary-active:      #921979;
+  --color-primary-light:       rgba(188, 38, 155, 0.10);
+  --color-primary-lighter:     rgba(188, 38, 155, 0.05);
+  --color-primary-glow:        rgba(188, 38, 155, 0.24);
 
-  /* Sky Blue Accent (#38BDF8 / #7DD3FC / #BAE6FD) */
-  --color-skyblue:             #38BDF8;
-  --color-skyblue-hover:       #7DD3FC;
-  --color-skyblue-light:       rgba(56, 189, 248, 0.20);
-  --color-skyblue-glow:        rgba(56, 189, 248, 0.38);
+  --color-secondary:           #191e49;
+  --color-secondary-hover:     #252b63;
+  --color-secondary-light:     rgba(25, 30, 73, 0.08);
 
-  /* Pale Blue Accent (#BAE6FD / #E0F2FE / #7DD3FC) */
-  --color-pale-blue:           #BAE6FD;
-  --color-pale-blue-light:     rgba(186, 230, 253, 0.15);
-  --color-pale-blue-glow:      rgba(125, 211, 252, 0.30);
-  --color-ice:                 #BAE6FD;
-  --color-ice-hover:           #E0F2FE;
-  --color-ice-light:           rgba(186, 230, 253, 0.15);
-  --color-ice-glow:            rgba(186, 230, 253, 0.30);
+  --color-accent-soft:         #f2c8e8;
+  --color-accent-wash:         #e8d3ff;
+  --color-chip-bg:             #f0d7ef;
+  --color-muted-line:          #e9e6ee;
 
-  /* Pure White (#FFFFFF) */
-  --color-white:               #FFFFFF;
+  /* Compatibility aliases mapped harmoniously to the Mangomint palette */
+  --color-skyblue:             #bc269b;
+  --color-skyblue-hover:       #a91f8c;
+  --color-skyblue-light:       rgba(188, 38, 155, 0.12);
+  --color-skyblue-glow:        rgba(188, 38, 155, 0.22);
 
-  /* Slate Scale */
-  --color-slate-950:           #0B0F19;
-  --color-slate-900:           #0F172A;
-  --color-slate-800:           #1E293B;
-  --color-slate-700:           #334155;
-  --color-slate-600:           #475569;
-  --color-slate-500:           #64748B;
-  --color-slate-400:           #94A3B8;
-  --color-slate-300:           #CBD5E1;
-  --color-slate-200:           #E2E8F0;
-  --color-slate-100:           #F1F5F9;
+  --color-pale-blue:           #e8d3ff;
+  --color-pale-blue-light:     rgba(232, 211, 255, 0.35);
+  --color-pale-blue-glow:      rgba(232, 211, 255, 0.45);
+  --color-ice:                 #f2c8e8;
+  --color-ice-hover:           #f0d7ef;
+  --color-ice-light:           rgba(242, 200, 232, 0.30);
+  --color-ice-glow:            rgba(242, 200, 232, 0.45);
 
-  /* Unified color aliases for component compatibility */
-  --color-cyan:                #38BDF8;
-  --color-cyan-light:          rgba(56, 189, 248, 0.15);
-  --color-cyan-glow:           rgba(56, 189, 248, 0.30);
+  --color-white:               #ffffff;
+  --color-tertiary:            #fcfafa;
 
-  --color-violet:              #3B82F6;
-  --color-violet-hover:        #60A5FA;
-  --color-violet-light:        rgba(59, 130, 246, 0.15);
-  --color-violet-glow:         rgba(59, 130, 246, 0.30);
+  --color-cyan:                #bc269b;
+  --color-cyan-light:          rgba(188, 38, 155, 0.12);
+  --color-cyan-glow:           rgba(188, 38, 155, 0.22);
 
-  --color-sage:                #BAE6FD;
-  --color-sage-hover:          #E0F2FE;
-  --color-sage-light:          rgba(186, 230, 253, 0.15);
-  --color-sage-glow:           rgba(186, 230, 253, 0.28);
+  --color-violet:              #7c3aed;
+  --color-violet-hover:        #6d28d9;
+  --color-violet-light:        rgba(232, 211, 255, 0.50);
+  --color-violet-glow:         rgba(124, 58, 237, 0.20);
 
-  --color-pink:                #60A5FA;
-  --color-pink-light:          rgba(96, 165, 250, 0.15);
-  --color-pink-glow:           rgba(96, 165, 250, 0.25);
+  --color-sage:                #39c06f;
+  --color-sage-hover:          #2ea85e;
+  --color-sage-light:          rgba(57, 192, 111, 0.12);
+  --color-sage-glow:           rgba(57, 192, 111, 0.22);
 
-  --color-mint:                #34D399;
-  --color-mint-light:          rgba(52, 211, 153, 0.15);
-  --color-mint-glow:           rgba(52, 211, 153, 0.28);
+  --color-pink:                #bc269b;
+  --color-pink-light:          #f2c8e8;
+  --color-pink-glow:           rgba(188, 38, 155, 0.22);
 
-  /* Deep Sky-Slate Backgrounds */
-  --color-bg:                  #061524;
-  --color-bg-alt:              #0a1d33;
-  --color-bg-elevated:         #132742;
+  --color-mint:                #39c06f;
+  --color-mint-light:          rgba(57, 192, 111, 0.12);
+  --color-mint-glow:           rgba(57, 192, 111, 0.22);
 
-  /* Layered Slate Card & Surface Foundations */
-  --color-surface:             rgba(30, 41, 59, 0.85);
-  --color-surface-solid:       #1E293B;
-  --color-surface-raised:      rgba(30, 41, 59, 0.95);
-  --color-surface-overlay:     rgba(15, 23, 42, 0.92);
-  --color-surface-input:       rgba(15, 23, 42, 0.95);
+  /* Indigo-slate neutrals for subtle hierarchy */
+  --color-slate-950:           #121638;
+  --color-slate-900:           #191e49;
+  --color-slate-800:           #282e5c;
+  --color-slate-700:           #3d4370;
+  --color-slate-600:           #555b84;
+  --color-slate-500:           #6f759a;
+  --color-slate-400:           #9297b5;
+  --color-slate-300:           #c9c5d6;
+  --color-slate-200:           #e9e6ee;
+  --color-slate-100:           #f6f3f8;
 
-  /* Crisp Typography Hierarchy */
-  --color-text:                #FFFFFF;
-  --color-text-secondary:      #CBD5E1;
-  --color-text-muted:          #94A3B8;
-  --color-text-on-primary:     #FFFFFF;
-  --color-text-on-dark:        #FFFFFF;
-  --color-text-on-dark-muted:  #94A3B8;
+  /* Warm Off-White Canvas & Crisp White Surfaces */
+  --color-bg:                  #fcfafa;
+  --color-bg-alt:              #f7f2f8;
+  --color-bg-elevated:         #ffffff;
 
-  /* Architectural Borders: Slate & Blue */
-  --color-border:              rgba(148, 163, 184, 0.18);
-  --color-border-strong:       rgba(59, 130, 246, 0.45);
-  --color-border-subtle:       rgba(148, 163, 184, 0.10);
-  --color-border-violet:       rgba(37, 99, 235, 0.40);
-  --color-border-sage:         rgba(56, 189, 248, 0.35);
+  --color-surface:             #ffffff;
+  --color-surface-solid:       #ffffff;
+  --color-surface-raised:      #ffffff;
+  --color-surface-overlay:     rgba(255, 255, 255, 0.96);
+  --color-surface-input:       #ffffff;
+
+  /* Typography Hierarchy (Deep Indigo on Light Canvas) */
+  --color-text:                #191e49;
+  --color-text-secondary:      #4d537a;
+  --color-text-muted:          #777c9c;
+  --color-text-on-primary:     #fcfafa;
+  --color-text-on-dark:        #fcfafa;
+  --color-text-on-dark-muted:  #d7d2e8;
+
+  /* Quiet Architectural Borders */
+  --color-border:              #e9e6ee;
+  --color-border-strong:       #d5c6de;
+  --color-border-subtle:       #f2eff6;
+  --color-border-violet:       rgba(188, 38, 155, 0.28);
+  --color-border-sage:         rgba(57, 192, 111, 0.30);
 
   /* Focus States */
-  --color-focus-ring:          #3B82F6;
-  --focus-ring:                0 0 0 3px rgba(59, 130, 246, 0.35);
+  --color-focus-ring:          #bc269b;
+  --focus-ring:                0 0 0 3px rgba(188, 38, 155, 0.22);
 
   /* Semantic Medical Status Indicators */
-  --color-success:             #34D399;
-  --color-success-bg:          rgba(52, 211, 153, 0.12);
-  --color-success-text:        #6EE7B7;
+  --color-success:             #39c06f;
+  --color-success-bg:          rgba(57, 192, 111, 0.12);
+  --color-success-text:        #1f8449;
 
-  --color-warning:             #FBBF24;
-  --color-warning-bg:          rgba(251, 191, 36, 0.12);
-  --color-warning-text:        #FDE68A;
+  --color-warning:             #f5b84b;
+  --color-warning-bg:          rgba(245, 184, 75, 0.15);
+  --color-warning-text:        #9a6709;
 
-  --color-error:               #F87171;
-  --color-error-bg:            rgba(248, 113, 113, 0.12);
-  --color-error-text:          #FECACA;
+  --color-error:               #e24b5b;
+  --color-error-bg:            rgba(226, 75, 91, 0.11);
+  --color-error-text:          #b62535;
 
-  --color-info:                #38BDF8;
-  --color-info-bg:             rgba(56, 189, 248, 0.15);
-  --color-info-text:           #BAE6FD;
+  --color-info:                #bc269b;
+  --color-info-bg:             #f0d7ef;
+  --color-info-text:           #191e49;
 
   /* Laboratory Reference Statuses */
-  --color-status-normal:       #34D399;
-  --color-status-low:          #FBBF24;
-  --color-status-high:         #F87171;
-  --color-status-normal-bg:    rgba(52, 211, 153, 0.12);
-  --color-status-low-bg:       rgba(251, 191, 36, 0.12);
-  --color-status-high-bg:      rgba(248, 113, 113, 0.12);
+  --color-status-normal:       #39c06f;
+  --color-status-low:          #f5b84b;
+  --color-status-high:         #e24b5b;
+  --color-status-normal-bg:    rgba(57, 192, 111, 0.12);
+  --color-status-low-bg:       rgba(245, 184, 75, 0.15);
+  --color-status-high-bg:      rgba(226, 75, 91, 0.12);
 
-  /* ── 2. Typography ─────────────────────────────────────────────────────── */
+  /* ── 2. Typography (TT Commons Pro voice via Plus Jakarta Sans) ─────────── */
 
-  --font-family-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
-                      'Segoe UI', Roboto, sans-serif;
-  --font-family-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --font-family-base: 'TT Commons Pro', 'Plus Jakarta Sans', system-ui, -apple-system,
+                      BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-display: 'TT Commons Pro', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-family-mono: 'TT Commons Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular,
+                      Menlo, Monaco, Consolas, monospace;
 
   /* Scale */
-  --font-size-xs:   0.75rem;    /* 12px */
-  --font-size-sm:   0.8125rem;  /* 13px */
-  --font-size-base: 0.9375rem;  /* 15px */
+  --font-size-xs:   0.75rem;    /* 12px - caption */
+  --font-size-sm:   0.8125rem;  /* 13px - label-md */
+  --font-size-base: 1rem;       /* 16px - body-md */
   --font-size-md:   1rem;       /* 16px */
-  --font-size-lg:   1.0625rem;  /* 17px */
+  --font-size-lg:   1.0625rem;  /* 17px - body-lg */
   --font-size-xl:   1.125rem;   /* 18px */
-  --font-size-2xl:  1.25rem;    /* 20px */
-  --font-size-3xl:  1.5rem;     /* 24px */
-  --font-size-4xl:  1.875rem;   /* 30px */
-  --font-size-5xl:  2.25rem;    /* 36px */
-  --font-size-6xl:  2.75rem;    /* 44px */
-  --font-size-7xl:  3.5rem;     /* 56px */
+  --font-size-2xl:  1.375rem;   /* 22px - headline-sm */
+  --font-size-3xl:  1.8125rem;  /* 29px - headline-md */
+  --font-size-4xl:  2.25rem;    /* 36px */
+  --font-size-5xl:  2.5rem;     /* 40px - headline-lg */
+  --font-size-6xl:  3rem;       /* 48px */
+  --font-size-7xl:  3.375rem;   /* 54px - headline-display */
 
   /* Weights */
-  --font-weight-normal:   400;
-  --font-weight-medium:   500;
-  --font-weight-semibold: 600;
-  --font-weight-bold:     700;
-  --font-weight-extrabold: 800;
+  --font-weight-normal:    400;
+  --font-weight-medium:    500;
+  --font-weight-semibold:  600;
+  --font-weight-bold:      700;
+  --font-weight-extrabold: 700;
 
   /* Line heights */
   --line-height-none:    1;
-  --line-height-tight:   1.2;
-  --line-height-snug:    1.35;
-  --line-height-normal:  1.6;
-  --line-height-relaxed: 1.75;
+  --line-height-tight:   1.12;
+  --line-height-snug:    1.3;
+  --line-height-normal:  1.5;
+  --line-height-relaxed: 1.65;
 
   /* Letter spacing */
-  --tracking-tight:  -0.025em;
+  --tracking-tight:  -0.03em;
   --tracking-normal:  0em;
-  --tracking-wide:    0.025em;
+  --tracking-wide:    0.04em;
   --tracking-wider:   0.05em;
-  --tracking-widest:  0.08em;
+  --tracking-widest:  0.06em;
 
   --prose-width: 62ch;
 
-  /* ── 3. Spacing ────────────────────────────────────────────────────────── */
+  /* ── 3. Spacing (6px, 14px, 24px, 40px, 60px, 80px scale) ──────────────── */
 
-  --space-1:   0.25rem;
-  --space-2:   0.5rem;
-  --space-3:   0.75rem;
-  --space-4:   1rem;
-  --space-5:   1.25rem;
-  --space-6:   1.5rem;
-  --space-7:   1.75rem;
-  --space-8:   2rem;
-  --space-10:  2.5rem;
-  --space-12:  3rem;
-  --space-14:  3.5rem;
-  --space-16:  4rem;
-  --space-20:  5rem;
-  --space-24:  6rem;
-  --space-32:  8rem;
+  --space-1:   0.375rem;  /* 6px */
+  --space-2:   0.5rem;    /* 8px */
+  --space-3:   0.875rem;  /* 14px */
+  --space-4:   1rem;      /* 16px */
+  --space-5:   1.25rem;   /* 20px */
+  --space-6:   1.5rem;    /* 24px */
+  --space-7:   1.75rem;   /* 28px */
+  --space-8:   2.5rem;    /* 40px */
+  --space-10:  2.5rem;    /* 40px */
+  --space-12:  3rem;      /* 48px */
+  --space-14:  3.75rem;   /* 60px */
+  --space-16:  3.75rem;   /* 60px */
+  --space-20:  5rem;      /* 80px */
+  --space-24:  6rem;      /* 96px */
+  --space-32:  8rem;      /* 128px */
 
   /* ── 4. Layout ─────────────────────────────────────────────────────────── */
 
-  --container-max:      1240px;
+  --container-max:      1220px;
   --container-narrow:   780px;
   --container-padding:  1.5rem;
   --section-y:          5.5rem;
-  --section-y-sm:       3.5rem;
+  --section-y-sm:       3.75rem;
 
-  /* ── 5. Border Radius ──────────────────────────────────────────────────── */
+  /* ── 5. Border Radius (Soft, Rounded & Friendly) ───────────────────────── */
 
-  --radius-xs:  4px;
-  --radius-sm:  8px;
-  --radius-md:  12px;
-  --radius-lg:  16px;
-  --radius-xl:  20px;
-  --radius-2xl: 26px;
+  --radius-xs:   6px;
+  --radius-sm:   8px;
+  --radius-md:   16px;
+  --radius-lg:   24px;
+  --radius-xl:   30px;
+  --radius-2xl:  30px;
+  --radius-3xl:  56px;
   --radius-full: 9999px;
 
   /* ── 6. Borders ────────────────────────────────────────────────────────── */
@@ -214,29 +226,29 @@
   --border-strong: 1px solid var(--color-border-strong);
   --border-subtle: 1px solid var(--color-border-subtle);
 
-  /* ── 7. Soft Depth & Natural Elevation ──────────────────────────────────── */
+  /* ── 7. Soft Elevation & Ambient Depth ─────────────────────────────────── */
 
-  --shadow-xs:  0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm:  0 3px 8px rgba(0, 0, 0, 0.40);
-  --shadow-md:  0 8px 20px rgba(0, 0, 0, 0.45);
-  --shadow-lg:  0 14px 34px rgba(0, 0, 0, 0.55);
-  --shadow-xl:  0 20px 48px rgba(0, 0, 0, 0.65);
-  --shadow-2xl: 0 28px 64px rgba(0, 0, 0, 0.75);
+  --shadow-xs:  0 2px 6px rgba(25, 30, 73, 0.04);
+  --shadow-sm:  0 6px 18px rgba(25, 30, 73, 0.05);
+  --shadow-md:  0 12px 32px rgba(25, 30, 73, 0.07);
+  --shadow-lg:  0 20px 48px rgba(25, 30, 73, 0.09);
+  --shadow-xl:  0 28px 64px rgba(25, 30, 73, 0.12);
+  --shadow-2xl: 0 36px 80px rgba(25, 30, 73, 0.16);
 
-  /* Subtle accents */
-  --glow-cyan:   0 2px 16px rgba(56, 189, 248, 0.28);
-  --glow-violet: 0 2px 16px rgba(37, 99, 235, 0.35);
-  --glow-pink:   0 2px 14px rgba(96, 165, 250, 0.25);
-  --glow-mint:   0 2px 14px rgba(52, 211, 153, 0.25);
-  --glow-blue:   0 2px 18px rgba(37, 99, 235, 0.45);
-  --glow-ice:    0 2px 16px rgba(186, 230, 253, 0.35);
-  --glow-pale:   0 2px 16px rgba(186, 230, 253, 0.35);
+  /* Soft Ambient Glows */
+  --glow-cyan:   0 8px 24px rgba(188, 38, 155, 0.18);
+  --glow-violet: 0 8px 24px rgba(232, 211, 255, 0.55);
+  --glow-pink:   0 8px 24px rgba(242, 200, 232, 0.55);
+  --glow-mint:   0 8px 20px rgba(57, 192, 111, 0.18);
+  --glow-blue:   0 8px 24px rgba(25, 30, 73, 0.14);
+  --glow-ice:    0 8px 24px rgba(232, 211, 255, 0.50);
+  --glow-pale:   0 8px 24px rgba(242, 200, 232, 0.50);
 
   /* ── 8. Transitions ────────────────────────────────────────────────────── */
 
-  --transition-fast:   140ms ease;
-  --transition-base:   220ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow:   350ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast:   150ms ease;
+  --transition-base:   240ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow:   360ms cubic-bezier(0.16, 1, 0.3, 1);
   --transition-colors: color var(--transition-base),
                        background-color var(--transition-base),
                        border-color var(--transition-base),

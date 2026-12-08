@@ -34,17 +34,28 @@ export default function ResponsibleUse() {
     <section className="responsible-use" aria-labelledby="responsible-heading">
       <div className="container">
         <div className="responsible-use__banner">
-          <div className="responsible-use__header">
-            <div className="responsible-use__tag">
-              <AlertTriangle size={16} strokeWidth={2.5} aria-hidden="true" />
-              <span>Safety & Responsible Use</span>
+          <div className="responsible-use__top">
+            <div className="responsible-use__header">
+              <div className="responsible-use__tag">
+                <AlertTriangle size={16} strokeWidth={2.5} aria-hidden="true" />
+                <span>Safety & Responsible Use</span>
+              </div>
+              <h2 id="responsible-heading" className="section-heading responsible-use__heading">
+                Our clinical safety commitment.
+              </h2>
+              <p className="responsible-use__subtext">
+                We uphold strict safety and ethical boundaries to ensure health technology remains helpful and never misleading.
+              </p>
             </div>
-            <h2 id="responsible-heading" className="section-heading responsible-use__heading">
-              Our clinical safety commitment.
-            </h2>
-            <p className="responsible-use__subtext">
-              We uphold strict safety and ethical boundaries to ensure health technology remains helpful and never misleading.
-            </p>
+
+            <div className="responsible-use__media">
+              <img
+                src="/images/hero-doctor.jpg"
+                alt="Physician reviewing digital laboratory biomarker trends"
+                className="responsible-use__img"
+                loading="lazy"
+              />
+            </div>
           </div>
 
           <div className="responsible-use__grid">

@@ -27,9 +27,9 @@ const STEPS = [
     description:
       'Securely drag and drop your clinical blood tests, metabolic panels, or pathology summaries in PDF, JPEG, or PNG format with instantaneous client validation.',
     badge: 'Multi-Format Ingestion',
-    accentColor: '#3B82F6',
-    bgLight: 'rgba(59, 130, 246, 0.12)',
-    borderColor: 'rgba(59, 130, 246, 0.28)',
+    accentColor: '#bc269b',
+    bgLight: '#f0d7ef',
+    borderColor: 'rgba(188, 38, 155, 0.20)',
   },
   {
     number: '02',
@@ -38,9 +38,9 @@ const STEPS = [
     description:
       'MediGuide identifies measured values, physiological units, and laboratory reference intervals into an organized, interactive clinical table.',
     badge: 'Biomarker Extraction',
-    accentColor: '#0EA5E9',
-    bgLight: 'rgba(14, 165, 233, 0.12)',
-    borderColor: 'rgba(14, 165, 233, 0.28)',
+    accentColor: '#6d28d9',
+    bgLight: '#e8d3ff',
+    borderColor: 'rgba(109, 40, 217, 0.18)',
   },
   {
     number: '03',
@@ -49,9 +49,9 @@ const STEPS = [
     description:
       'Receive plain-language explanations powered by Gemini AI, explore unfamiliar readings, and prepare tailored questions for your physician consultation.',
     badge: 'Patient Health Literacy',
-    accentColor: '#10B981',
-    bgLight: 'rgba(16, 185, 129, 0.12)',
-    borderColor: 'rgba(16, 185, 129, 0.28)',
+    accentColor: '#39c06f',
+    bgLight: 'rgba(57, 192, 111, 0.14)',
+    borderColor: 'rgba(57, 192, 111, 0.25)',
   },
 ];
 

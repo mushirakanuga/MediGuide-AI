@@ -91,9 +91,9 @@ export default function AnatomyNavigator({
               <span
                 className="organ-pill-icon-wrap"
                 style={{
-                  color: isSelected ? '#ffffff' : system.color || '#00f5ff',
+                  color: isSelected ? '#ffffff' : system.color || '#bc269b',
                   backgroundColor: isSelected
-                    ? system.color || '#00f5ff'
+                    ? system.color || '#bc269b'
                     : 'rgba(255, 255, 255, 0.05)',
                 }}
               >

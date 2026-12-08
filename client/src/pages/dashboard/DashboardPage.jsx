@@ -180,7 +180,7 @@ export default function DashboardPage() {
           <div className="dashboard-title-group">
             <div className="dashboard-welcome-tag">
               <span className="dashboard-welcome-dot" />
-              <Activity size={13} style={{ color: '#38BDF8' }} />
+              <Activity size={13} style={{ color: 'var(--color-primary)' }} />
               <span>Clinical Health Portal</span>
             </div>
             <h1>
@@ -200,7 +200,7 @@ export default function DashboardPage() {
 
           <div className="dashboard-header-actions">
             {user?.role === 'admin' && (
-              <Link to="/admin" className="btn btn-secondary" style={{ borderColor: 'rgba(99, 102, 241, 0.3)', color: '#A5B4FC' }}>
+              <Link to="/admin" className="btn btn-secondary">
                 <ShieldCheck size={16} />
                 <span>Admin Console</span>
               </Link>
@@ -230,7 +230,7 @@ export default function DashboardPage() {
           <div className="metric-card">
             <div className="metric-card__header">
               <span className="metric-card__label">Total Ingested Reports</span>
-              <div className="metric-icon-wrap" style={{ color: '#38BDF8' }}>
+              <div className="metric-icon-wrap" style={{ color: 'var(--color-primary)' }}>
                 <FileText size={18} />
               </div>
             </div>
@@ -241,7 +241,7 @@ export default function DashboardPage() {
           <div className="metric-card">
             <div className="metric-card__header">
               <span className="metric-card__label">Extracted Biomarkers</span>
-              <div className="metric-icon-wrap" style={{ color: '#00F5FF' }}>
+              <div className="metric-icon-wrap" style={{ color: '#6d28d9', background: '#e8d3ff' }}>
                 <FlaskConical size={18} />
               </div>
             </div>
@@ -252,7 +252,7 @@ export default function DashboardPage() {
           <div className="metric-card">
             <div className="metric-card__header">
               <span className="metric-card__label">AI Explanations Ready</span>
-              <div className="metric-icon-wrap" style={{ color: '#A5B4FC' }}>
+              <div className="metric-icon-wrap" style={{ color: '#1f8449', background: 'rgba(57, 192, 111, 0.14)' }}>
                 <BrainCircuit size={18} />
               </div>
             </div>
@@ -327,8 +327,12 @@ export default function DashboardPage() {
             </div>
           ) : filteredReports.length === 0 ? (
             <div className="dashboard-empty-hud">
-              <div className="empty-hud-target">
-                <FileText size={48} className="empty-hud-icon" />
+              <div className="empty-hud-visual">
+                <img
+                  src="/images/clinical-clarity-visual.jpg"
+                  alt="Digital laboratory biomarker rings and stethoscope"
+                  loading="lazy"
+                />
               </div>
               <h3>No Medical Documents Registered</h3>
               <p>

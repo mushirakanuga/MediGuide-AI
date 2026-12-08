@@ -90,7 +90,7 @@ export default function HeroSection() {
               id="hero-cta-secondary"
               className="btn btn-secondary btn--lg hero__btn-secondary"
             >
-              <Activity size={17} style={{ color: '#00F5FF' }} />
+              <Activity size={17} style={{ color: 'var(--color-primary)' }} />
               <span>Explore 3D Features</span>
             </Link>
           </div>

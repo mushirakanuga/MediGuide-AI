@@ -1,104 +1,133 @@
-/* ── Professional Responsible Clinical Use Section ───────────────────────── */
+/* ── Mangomint-Inspired Responsible Clinical Use Section ─────────────────── */
 
 .responsible-use {
-  background-color: var(--color-bg);
+  background-color: transparent;
   padding-block: var(--section-y);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-muted-line);
 }
 
 .responsible-use__banner {
-  background: var(--color-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-border);
-  border-left: 4px solid #F59E0B;
-  border-radius: var(--radius-2xl);
+  background: #ffffff;
+  border: 1px solid var(--color-muted-line);
+  border-radius: 30px;
   padding: clamp(2rem, 5vw, 3.5rem);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.responsible-use__top {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 2.5rem;
+  align-items: center;
+  margin-bottom: 2.5rem;
 }
 
 .responsible-use__header {
-  margin-bottom: 2.5rem;
-  max-width: 720px;
+  max-width: 680px;
+}
+
+.responsible-use__media {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--color-muted-line);
+  box-shadow: var(--shadow-md);
+}
+
+.responsible-use__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .responsible-use__tag {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  font-family: var(--font-family-mono);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #FBBF24;
-  background: rgba(245, 158, 11, 0.10);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  padding: 0.35rem 0.85rem;
+  color: #9a6408;
+  background: rgba(245, 184, 75, 0.18);
+  border: 1px solid rgba(245, 184, 75, 0.38);
+  padding: 0.42rem 0.95rem;
   border-radius: var(--radius-full);
   margin-bottom: 1rem;
 }
 
 .responsible-use__heading {
   margin-bottom: 0.75rem;
-  color: #FFFFFF;
+  color: var(--color-secondary);
 }
 
 .responsible-use__subtext {
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
   color: var(--color-text-secondary);
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .responsible-use__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.75rem;
+  gap: 1.5rem;
 }
 
 .responsible-card {
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
-  background: rgba(14, 20, 33, 0.7);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-  transition: transform var(--transition-base), border-color var(--transition-base);
+  padding: 1.65rem;
+  background: #fcfafa;
+  border: 1px solid var(--color-muted-line);
+  border-radius: 22px;
+  transition: transform var(--transition-base),
+              border-color var(--transition-base),
+              box-shadow var(--transition-base);
 }
 
 .responsible-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: rgba(245, 184, 75, 0.55);
+  box-shadow: var(--shadow-sm);
 }
 
 .responsible-card__icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  background: rgba(245, 158, 11, 0.10);
-  color: #FBBF24;
-  border: 1px solid rgba(245, 158, 11, 0.22);
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(245, 184, 75, 0.18);
+  color: #9a6408;
+  border: 1px solid rgba(245, 184, 75, 0.35);
   margin-bottom: 1.25rem;
 }
 
 .responsible-card__title {
-  font-size: 1.1rem;
+  font-family: var(--font-family-display);
+  font-size: 1.15rem;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--color-secondary);
   margin-bottom: 0.5rem;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .responsible-card__desc {
-  font-size: 0.9rem;
+  font-size: 0.925rem;
   color: var(--color-text-secondary);
   line-height: 1.6;
 }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
+  .responsible-use__top {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
   .responsible-use__grid {
     grid-template-columns: 1fr;
     gap: 1.25rem;

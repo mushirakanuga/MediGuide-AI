@@ -1,33 +1,29 @@
-/* MediGuide AI — AnatomyWorkspace.css
- * Master 3D Anatomy & Spine Interactive Workspace styling
- */
+/* MediGuide AI — AnatomyWorkspace.css (Mangomint Light Workspace Shell) */
 
 .anatomy-workspace-container {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: radial-gradient(circle at 50% 20%, #06192d 0%, #030d17 65%, #01060b 100%);
-  border: 1px solid rgba(0, 245, 255, 0.25);
-  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid var(--color-muted-line);
+  border-radius: 30px;
   padding: 24px;
-  box-shadow: 
-    0 24px 60px rgba(0, 0, 0, 0.65),
-    inset 0 0 50px rgba(0, 245, 255, 0.04);
-  color: #f1f5f9;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  box-shadow: var(--shadow-lg);
+  color: var(--color-secondary);
+  font-family: var(--font-family-base);
   position: relative;
   overflow: hidden;
 }
 
 /* Header & Controls */
-.workspace-header {
+.anatomy-workspace-container .workspace-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--color-muted-line);
   padding-bottom: 16px;
 }
 
@@ -41,40 +37,41 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: #00f5ff;
+  font-family: var(--font-family-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #bc269b;
   text-transform: uppercase;
 }
 
 .badge-pulse-indicator {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #00f5ff;
-  box-shadow: 0 0 8px #00f5ff;
+  background: #bc269b;
   animation: workspace-pulse 1.6s infinite;
 }
 
 @keyframes workspace-pulse {
   0% { transform: scale(0.85); opacity: 0.6; }
-  50% { transform: scale(1.3); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 1; }
   100% { transform: scale(0.85); opacity: 0.6; }
 }
 
 .workspace-heading {
   margin: 0;
+  font-family: var(--font-family-display);
   font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-secondary);
 }
 
 .workspace-subheading {
   margin: 0;
-  font-size: 0.82rem;
-  color: #94a3b8;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
   max-width: 580px;
 }
 
@@ -83,9 +80,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(2, 12, 23, 0.8);
-  border: 1px solid rgba(0, 245, 255, 0.25);
-  border-radius: 28px;
+  background: #fcfafa;
+  border: 1px solid var(--color-muted-line);
+  border-radius: 9999px;
   padding: 4px;
 }
 
@@ -94,26 +91,26 @@
   align-items: center;
   gap: 8px;
   padding: 8px 18px;
-  border-radius: 22px;
-  border: none;
+  border-radius: 9999px;
+  border: 1px solid transparent;
   background: transparent;
-  color: #94a3b8;
+  color: var(--color-text-secondary);
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .mode-btn:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.05);
+  color: #bc269b;
+  background: #f7f2f8;
 }
 
 .mode-btn.active {
-  background: linear-gradient(135deg, rgba(0, 245, 255, 0.3), rgba(56, 189, 248, 0.4));
-  color: #ffffff;
-  border: 1px solid rgba(0, 245, 255, 0.6);
-  box-shadow: 0 0 16px rgba(0, 245, 255, 0.3);
+  background: #bc269b;
+  color: #fcfafa;
+  border-color: #bc269b;
+  box-shadow: 0 6px 16px rgba(188, 38, 155, 0.24);
 }
 
 /* Navigator Row */
@@ -135,7 +132,7 @@
   width: 100%;
   height: 100%;
   min-height: 560px;
-  border-radius: 16px;
+  border-radius: 24px;
   overflow: hidden;
 }
 
@@ -159,28 +156,27 @@
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  background: rgba(6, 21, 36, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 245, 255, 0.35);
-  border-radius: 20px;
-  color: #cbd5e1;
-  font-size: 0.75rem;
-  font-weight: 700;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--color-muted-line);
+  border-radius: 9999px;
+  color: var(--color-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
   cursor: pointer;
   z-index: 10;
+  box-shadow: var(--shadow-sm);
   transition: all 0.2s ease;
 }
 
 .workspace-toggle-panel-btn:hover {
-  background: rgba(0, 245, 255, 0.15);
-  border-color: #00f5ff;
+  background: #bc269b;
+  border-color: #bc269b;
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(0, 245, 255, 0.25);
 }
 
 .workspace-toggle-panel-btn.panel-is-open {
-  background: rgba(2, 12, 23, 0.7);
-  opacity: 0.75;
+  opacity: 0.9;
 }
 
 .workspace-toggle-panel-btn.panel-is-open:hover {
@@ -189,8 +185,8 @@
 
 /* Compact layout mode (for hero or modal) */
 .anatomy-workspace-container.compact-layout {
-  padding: 16px;
-  border-radius: 16px;
+  padding: 18px;
+  border-radius: 28px;
 }
 
 .anatomy-workspace-container.compact-layout .workspace-stage {
@@ -223,22 +219,22 @@
 
 @media (max-width: 640px) {
   .anatomy-workspace-container {
-    padding: 12px;
-    border-radius: 14px;
+    padding: 14px;
+    border-radius: 22px;
     gap: 12px;
   }
 
-  .workspace-header {
+  .anatomy-workspace-container .workspace-header {
     padding-bottom: 12px;
     gap: 10px;
   }
 
   .workspace-heading {
-    font-size: 1.12rem;
+    font-size: 1.15rem;
   }
 
   .workspace-subheading {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
   }
 
   .workspace-mode-toggle {
@@ -249,8 +245,8 @@
   .mode-btn {
     flex: 1;
     justify-content: center;
-    padding: 6px 10px;
-    font-size: 0.76rem;
+    padding: 7px 12px;
+    font-size: 0.78rem;
   }
 
   .workspace-stage {
@@ -266,14 +262,14 @@
   .workspace-toggle-panel-btn {
     top: 10px;
     right: 10px;
-    padding: 6px 10px;
-    font-size: 0.7rem;
+    padding: 6px 12px;
+    font-size: 0.72rem;
   }
 }
 
 @media (max-width: 480px) {
   .anatomy-workspace-container {
-    padding: 10px;
+    padding: 12px;
   }
 
   .workspace-canvas-stage {
@@ -285,8 +281,7 @@
   }
 
   .workspace-toggle-panel-btn {
-    padding: 6px;
+    padding: 7px;
     border-radius: 50%;
   }
 }
-

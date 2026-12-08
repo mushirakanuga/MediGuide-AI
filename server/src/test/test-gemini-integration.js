@@ -83,6 +83,13 @@ async function runGeminiIntegrationTests() {
 
   // ── TEST 2: Extraction & Educational Explanation Generation ────────────────
   console.log('\nTest 2: Document Extraction & Educational Explanation');
+  if (!geminiService.isConfigured()) {
+    console.log('  ℹ️  GEMINI_API_KEY is not configured in environment. Skipping live Gemini network extraction.');
+    console.log('\n======================================================');
+    console.log(` Tests Finished: ${passed} Passed, ${failed} Failed`);
+    console.log('======================================================\n');
+    process.exit(0);
+  }
   const dummyBuffer = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     'base64'
