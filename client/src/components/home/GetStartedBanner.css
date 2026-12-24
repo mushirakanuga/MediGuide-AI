@@ -59,7 +59,7 @@
   position: relative;
   z-index: 1;
   font-family: var(--font-family-display);
-  font-size: clamp(2.1rem, 4vw, 3rem);
+  font-size: clamp(1.65rem, 4vw, 3rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -117,6 +117,11 @@
 @media (max-width: 768px) {
   .cta-banner__card {
     border-radius: 26px;
+    padding: 2.25rem 1.25rem;
+  }
+
+  .cta-banner__text {
+    font-size: 0.95rem;
   }
 
   .cta-banner__actions {

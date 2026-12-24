@@ -23,7 +23,7 @@
 
 .hiw-hero__title {
   font-family: var(--font-family-display);
-  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  font-size: clamp(1.65rem, 4vw, 3.25rem);
   font-weight: 700;
   color: var(--color-secondary);
   line-height: 1.15;
@@ -356,7 +356,7 @@
 
 .hiw-cta-box h2 {
   font-family: var(--font-family-display);
-  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.55rem, 3.2vw, 2.5rem);
   font-weight: 700;
   line-height: 1.18;
   margin-bottom: 1rem;
@@ -409,9 +409,12 @@
   .hiw-row {
     grid-template-columns: 1fr;
     border-radius: 24px;
+    padding: 1.35rem;
+    gap: 1.25rem;
   }
 
   .hiw-row__num {
+    font-size: 2rem;
     border-right: none;
     border-bottom: 1px solid var(--color-muted-line);
     padding-bottom: 0.75rem;

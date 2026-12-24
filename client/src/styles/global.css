@@ -17,10 +17,25 @@
 /* ── Base ────────────────────────────────────────────────────────────────── */
 html {
   font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
   color-scheme: light;
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -41,7 +56,8 @@ body {
     radial-gradient(ellipse 880px 620px at 86% 2%, rgba(232, 211, 255, 0.56), transparent 65%),
     linear-gradient(180deg, #fcfafa 0%, #faf6fb 55%, #fcfafa 100%);
   min-height: 100vh;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 /* ── Subtle, Refined Scrollbar ───────────────────────────────────────────── */
@@ -122,6 +138,12 @@ button {
   padding-inline: var(--container-padding);
 }
 
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 1rem;
+  }
+}
+
 /* ── Section label (chip / eyebrow) ──────────────────────────────────────── */
 .section-label {
   display: inline-flex;
@@ -149,7 +171,7 @@ button {
 /* ── Shared heading styles ───────────────────────────────────────────────── */
 .section-heading {
   font-family: var(--font-family-display);
-  font-size: clamp(2rem, 3.4vw, 2.5rem); /* 40px headline-lg */
+  font-size: clamp(1.55rem, 3.4vw, 2.5rem); /* 40px headline-lg */
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.18;
@@ -158,13 +180,13 @@ button {
 
 @media (max-width: 768px) {
   .section-heading {
-    font-size: 1.85rem;
+    font-size: 1.65rem;
   }
 }
 
 @media (max-width: 480px) {
   .section-heading {
-    font-size: 1.6rem;
+    font-size: 1.45rem;
   }
 }
 
@@ -345,6 +367,21 @@ button {
   padding: 0.55rem 1.15rem;
   font-size: 0.875rem;
   border-radius: var(--radius-full);
+}
+
+@media (max-width: 640px) {
+  .btn {
+    padding: 0.72rem 1.25rem;
+    font-size: 0.925rem;
+  }
+
+  .btn--lg {
+    min-height: 46px;
+    padding: 0.8rem 1.4rem;
+    font-size: 0.95rem;
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 /* ── Floating Clean Card Utility ─────────────────────────────────────────── */

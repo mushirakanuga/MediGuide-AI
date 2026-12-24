@@ -771,7 +771,12 @@
     grid-column: span 1;
   }
 
-  .changes-card-grid {
+  .changes-card-grid,
+  .comp-split-cards-grid {
     grid-template-columns: 1fr;
+  }
+
+  .comp-report-title {
+    max-width: 100%;
   }
 }

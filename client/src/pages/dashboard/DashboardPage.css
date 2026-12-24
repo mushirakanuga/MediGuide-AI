@@ -1,11 +1,11 @@
 /* ── Mangomint-Inspired Patient Dashboard ────────────────────────────────── */
 
 .dashboard-page {
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  padding-block: clamp(2rem, 5vw, 4.5rem);
   background-color: transparent;
   min-height: calc(100vh - 76px);
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .dashboard-page::before {
@@ -63,7 +63,7 @@
 
 .dashboard-title-group h1 {
   font-family: var(--font-family-display);
-  font-size: clamp(1.95rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.55rem, 3.2vw, 2.5rem);
   font-weight: 700;
   color: var(--color-secondary);
   margin-bottom: 0.55rem;
@@ -221,7 +221,7 @@
 .metric-card__value,
 .stat-value {
   font-family: var(--font-family-display);
-  font-size: 2.4rem;
+  font-size: clamp(1.65rem, 3vw, 2.4rem);
   font-weight: 700;
   color: var(--color-secondary);
   line-height: 1.1;
@@ -660,13 +660,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
+  flex-wrap: wrap;
+  gap: 0.55rem;
   padding-top: 1.15rem;
   border-top: 1px solid var(--color-muted-line);
 }
 
 .report-action-btn {
-  flex: 1;
+  flex: 1 1 140px;
 }
 
 .report-delete-btn {
@@ -834,32 +835,50 @@
   white-space: nowrap;
 }
 
-/* ── Responsive ──────────────────────────────────────────────────────────── */
-@media (max-width: 992px) {
+@media (max-width: 1024px) {
+  .dashboard-metrics-grid,
+  .dashboard-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard-metrics-grid > :last-child {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 768px) {
   .dashboard-metrics-grid,
   .dashboard-stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .dashboard-metrics-grid > :last-child {
+    grid-column: span 1;
   }
 
   .quick-upload-inner,
   .upload-panel__content {
     flex-direction: column;
     align-items: flex-start;
+    gap: 1.15rem;
   }
-}
 
-@media (max-width: 768px) {
   .floating-comparison-dock {
     flex-direction: column;
     align-items: stretch;
     gap: 0.75rem;
-    bottom: 1rem;
-    padding: 1rem 1.25rem;
-    border-radius: 24px;
+    bottom: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 22px;
+  }
+
+  .dock-subtext {
+    max-width: 100%;
   }
 
   .dock-actions {
     justify-content: flex-end;
+    flex-wrap: wrap;
   }
 }
 
@@ -869,16 +888,35 @@
   }
 
   .dashboard-search-input,
-  .reports-search__input {
+  .dashboard-search-input:focus,
+  .reports-search__input,
+  .reports-search__input:focus {
     width: 100%;
   }
 
   .dashboard-search-wrap,
   .reports-search {
-    flex: 1;
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .dashboard-filter-wrap,
+  .dashboard-filter-select {
+    width: 100%;
   }
 
   .reports-cards-grid {
     grid-template-columns: 1fr;
+  }
+
+  .report-item-card {
+    padding: 1.25rem;
+    border-radius: 22px;
+  }
+
+  .dashboard-quick-upload-card,
+  .dashboard-upload-panel {
+    padding: 1.35rem 1.15rem;
+    border-radius: 22px;
   }
 }

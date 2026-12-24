@@ -83,7 +83,7 @@
 
 .hero__heading {
   font-family: var(--font-family-display);
-  font-size: clamp(2.35rem, 4.1vw, 3.375rem); /* 54px headline-display */
+  font-size: clamp(1.75rem, 4.1vw, 3.375rem); /* 54px headline-display */
   font-weight: 700;
   line-height: 1.11;
   letter-spacing: -0.03em;
@@ -496,16 +496,24 @@
 @media (max-width: 580px) {
   .hero {
     min-height: auto;
-    padding-block: 2.5rem 3.25rem;
+    padding-block: 1.75rem 2.5rem;
+  }
+
+  .hero__badge {
+    font-size: 0.7rem;
+    padding: 0.4rem 0.85rem;
+    margin-bottom: 1rem;
   }
 
   .hero__heading {
-    font-size: 1.95rem;
+    font-size: 1.7rem;
     line-height: 1.15;
+    margin-bottom: 1rem;
   }
 
   .hero__body {
-    font-size: 0.96rem;
+    font-size: 0.94rem;
+    margin-bottom: 1.5rem;
   }
 
   .hero__actions {
@@ -524,6 +532,24 @@
     flex-direction: column;
     gap: 0.65rem;
     align-items: center;
+  }
+
+  .hero__visual-tabs {
+    padding: 4px;
+  }
+
+  .hero__visual-tab {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+
+  .hero__workspace-card {
+    padding: 1.15rem;
+    border-radius: 22px;
+  }
+
+  .hero__workspace-card .workspace-header {
+    flex-wrap: wrap;
   }
 
   .workspace-stats {

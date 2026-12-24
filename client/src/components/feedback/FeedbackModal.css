@@ -11,6 +11,8 @@
   justify-content: center;
   z-index: 1100;
   padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: feedbackFadeIn 0.2s ease-out;
 }
 
@@ -32,12 +34,15 @@
   box-shadow: var(--shadow-2xl);
   width: 100%;
   max-width: 580px;
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 28px 32px;
   color: var(--color-secondary);
   font-family: var(--font-family-base);
   position: relative;
+  margin: auto;
 }
 
 /* Header */

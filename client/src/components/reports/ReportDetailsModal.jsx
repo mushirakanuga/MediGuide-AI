@@ -278,6 +278,15 @@ export default function ReportDetailsModal({
     }
   }, [currentMessages, activeTab, activeSlot]);
 
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen || (!report1Data && !report2Data)) return null;
 
   const fetchChatHistory = async (reportId) => {

@@ -5,10 +5,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4rem 1.5rem;
+  padding: clamp(2rem, 5vw, 4rem) 1.25rem;
   background: transparent;
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .auth-wrapper::before {

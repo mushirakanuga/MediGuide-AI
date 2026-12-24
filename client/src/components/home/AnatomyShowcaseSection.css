@@ -52,7 +52,7 @@
 
 .showcase-title {
   font-family: var(--font-family-display);
-  font-size: clamp(2rem, 3.5vw, 2.65rem);
+  font-size: clamp(1.6rem, 3.5vw, 2.65rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -174,7 +174,7 @@
   }
 
   .showcase-title {
-    font-size: 1.75rem;
+    font-size: 1.55rem;
   }
 
   .showcase-subtitle {

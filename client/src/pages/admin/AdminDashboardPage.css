@@ -913,7 +913,9 @@
     font-size: 0.82rem;
   }
 
-  .admin-stats-grid {
+  .admin-stats-grid,
+  .admin-analytics-grid,
+  .admin-diag-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
