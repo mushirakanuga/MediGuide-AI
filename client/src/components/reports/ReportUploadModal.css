@@ -13,7 +13,7 @@
   padding: 1.25rem;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   animation: fadeIn 0.2s ease-out;
 }
 

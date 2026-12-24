@@ -37,6 +37,9 @@ import {
   X,
   CheckSquare,
   Square,
+  Table2,
+  LayoutGrid,
+  RefreshCw,
 } from 'lucide-react';
 import ReportUploadModal from '../../components/reports/ReportUploadModal';
 import ReportDetailsModal from '../../components/reports/ReportDetailsModal';
@@ -54,6 +57,7 @@ export default function DashboardPage() {
   const [loadingReports, setLoadingReports] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [viewMode, setViewMode] = useState('table'); // 'table' | 'cards'
 
   // History Comparison Selection (IDs of up to 2 reports)
   const [compareSelection, setCompareSelection] = useState([]);
@@ -61,7 +65,7 @@ export default function DashboardPage() {
   const fetchReports = async () => {
     try {
       setLoadingReports(true);
-      const res = await api.get('/reports');
+      const res = await api.get('/reports', { params: { limit: 50 } });
       setReports(res.data.reports || []);
     } catch (err) {
       console.error('Failed to fetch user reports:', err);
@@ -315,6 +319,38 @@ export default function DashboardPage() {
                 <option value="uploaded">Uploaded</option>
               </select>
             </div>
+
+            <div className="dashboard-view-toggle" role="group" aria-label="Reports view mode">
+              <button
+                type="button"
+                className={`view-toggle-btn ${viewMode === 'table' ? 'active' : ''}`}
+                onClick={() => setViewMode('table')}
+                title="Tabular tracking view"
+              >
+                <Table2 size={15} />
+                <span>Table</span>
+              </button>
+              <button
+                type="button"
+                className={`view-toggle-btn ${viewMode === 'cards' ? 'active' : ''}`}
+                onClick={() => setViewMode('cards')}
+                title="Cards view"
+              >
+                <LayoutGrid size={15} />
+                <span>Cards</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="dashboard-refresh-btn"
+              onClick={fetchReports}
+              disabled={loadingReports}
+              title="Refresh reports"
+              aria-label="Refresh reports"
+            >
+              <RefreshCw size={15} className={loadingReports ? 'spin' : ''} />
+            </button>
           </div>
         </div>
 
@@ -346,6 +382,111 @@ export default function DashboardPage() {
                 <UploadCloud size={16} />
                 <span>Upload First Report</span>
               </button>
+            </div>
+          ) : viewMode === 'table' ? (
+            <div className="reports-table-wrapper">
+              <table className="reports-history-table">
+                <thead>
+                  <tr>
+                    <th>Medical Report</th>
+                    <th>Uploaded Date</th>
+                    <th>Status</th>
+                    <th>Biomarkers &amp; AI</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredReports.map((report) => {
+                    const valuesCount = report.extractedData?.values?.length || 0;
+                    const hasExplanation = Boolean(report.educationalExplanation?.content);
+                    const isSelectedForCompare = compareSelection.includes(report._id);
+                    const formattedDate = report.createdAt || report.uploadedAt
+                      ? new Date(report.createdAt || report.uploadedAt).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
+                      : 'Recent';
+
+                    return (
+                      <tr
+                        key={report._id}
+                        className={isSelectedForCompare ? 'row-selected-compare' : ''}
+                      >
+                        <td>
+                          <div className="table-report-name-cell">
+                            <div className="table-report-icon">
+                              <FileCheck size={16} />
+                            </div>
+                            <div className="table-report-file-meta">
+                              <span className="table-report-filename" title={report.originalFilename}>
+                                {report.originalFilename}
+                              </span>
+                              <span className="table-report-size">
+                                {(((report.fileStorage?.sizeBytes || 0) / (1024 * 1024)) || 0).toFixed(2)} MB
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="table-date-cell">{formattedDate}</td>
+                        <td>
+                          <span className={`report-status-tag status-${report.processingStatus || 'uploaded'}`}>
+                            {report.processingStatus || 'uploaded'}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="table-biomarker-cell">
+                            <span className={valuesCount > 0 ? 'text-mint' : 'text-muted'}>
+                              {valuesCount > 0 ? `${valuesCount} markers tracked` : 'Ready for extraction'}
+                            </span>
+                            {hasExplanation && (
+                              <span className="report-item-ai-tag">
+                                <Sparkles size={11} />
+                                <span>AI Ready</span>
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          <div className="table-row-actions">
+                            <button
+                              type="button"
+                              className="btn btn-primary btn--sm"
+                              onClick={() => {
+                                setSelectedReport(report);
+                                setSelectedSecondaryReport(null);
+                                setInitialModalSlot('report1');
+                                setIsDetailsOpen(true);
+                              }}
+                            >
+                              <Sparkles size={13} />
+                              <span>Inspect</span>
+                            </button>
+                            <button
+                              type="button"
+                              className={`report-compare-btn ${isSelectedForCompare ? 'is-selected' : ''}`}
+                              onClick={() => toggleCompareSelect(report._id)}
+                              title={isSelectedForCompare ? 'Deselect from comparison' : 'Select to compare with another report'}
+                            >
+                              <GitCompare size={13} />
+                              <span>{isSelectedForCompare ? 'Selected' : 'Compare'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="report-delete-btn"
+                              onClick={() => handleDeleteReport(report._id)}
+                              title="Delete this report"
+                              aria-label="Delete this report"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           ) : (
             <div className="reports-cards-grid">

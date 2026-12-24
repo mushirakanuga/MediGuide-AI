@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
+import useBodyScrollLock from '../../utils/useBodyScrollLock';
 import './FeedbackModal.css';
 
 const CATEGORIES = [
@@ -66,6 +67,8 @@ export default function FeedbackModal({ isOpen, onClose, initialContext = '', in
       if (user.email && !email) setEmail(user.email);
     }
   }, [user]);
+
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 

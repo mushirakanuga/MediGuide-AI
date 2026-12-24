@@ -407,7 +407,24 @@ You MUST respond strictly with a valid JSON object matching this schema:
       try {
         parsed = JSON.parse(rawText);
       } catch {
-        parsed = {};
+        // Strip markdown code fences or leading/trailing commentary if model wrapped JSON
+        const stripped = rawText
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/\s*```$/i, '')
+          .trim();
+        try {
+          parsed = JSON.parse(stripped);
+        } catch {
+          const firstBrace = stripped.indexOf('{');
+          const lastBrace = stripped.lastIndexOf('}');
+          if (firstBrace !== -1 && lastBrace > firstBrace) {
+            try {
+              parsed = JSON.parse(stripped.slice(firstBrace, lastBrace + 1));
+            } catch {
+              parsed = {};
+            }
+          }
+        }
       }
 
       let values = Array.isArray(parsed.values)

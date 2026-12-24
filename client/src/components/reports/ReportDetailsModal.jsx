@@ -45,6 +45,7 @@ import {
 import api from '../../services/api';
 import AnatomyWorkspace from '../3d/AnatomyWorkspace';
 import ReportComparisonView from './ReportComparisonView';
+import useBodyScrollLock from '../../utils/useBodyScrollLock';
 import './ReportDetailsModal.css';
 
 // Helper to determine status tag based on value and reference interval
@@ -201,20 +202,26 @@ export default function ReportDetailsModal({
   // Sync props to internal state
   useEffect(() => {
     setReport1Data(report);
-    if (report?._id && report?.extractedData?.values) {
+    if (report?._id && Array.isArray(report?.extractedData?.values)) {
       setTableValuesMap((prev) => ({
         ...prev,
-        [report._id]: prev[report._id] || report.extractedData.values.map((v) => ({ ...v })),
+        [report._id]:
+          prev[report._id]?.length > 0
+            ? prev[report._id]
+            : report.extractedData.values.map((v) => ({ ...v })),
       }));
     }
   }, [report]);
 
   useEffect(() => {
     setReport2Data(secondaryReport);
-    if (secondaryReport?._id && secondaryReport?.extractedData?.values) {
+    if (secondaryReport?._id && Array.isArray(secondaryReport?.extractedData?.values)) {
       setTableValuesMap((prev) => ({
         ...prev,
-        [secondaryReport._id]: prev[secondaryReport._id] || secondaryReport.extractedData.values.map((v) => ({ ...v })),
+        [secondaryReport._id]:
+          prev[secondaryReport._id]?.length > 0
+            ? prev[secondaryReport._id]
+            : secondaryReport.extractedData.values.map((v) => ({ ...v })),
       }));
     }
   }, [secondaryReport]);
@@ -278,14 +285,7 @@ export default function ReportDetailsModal({
     }
   }, [currentMessages, activeTab, activeSlot]);
 
-  useEffect(() => {
-    if (!isOpen || typeof document === 'undefined') return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen && Boolean(report1Data || report2Data));
 
   if (!isOpen || (!report1Data && !report2Data)) return null;
 

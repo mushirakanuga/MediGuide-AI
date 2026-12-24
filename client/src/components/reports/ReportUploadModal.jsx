@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import MedicalScannerHUD from '../3d/MedicalScannerHUD';
+import useBodyScrollLock from '../../utils/useBodyScrollLock';
 import './ReportUploadModal.css';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -55,6 +56,8 @@ export default function ReportUploadModal({ isOpen, onClose, onUploadSuccess }) 
   const slot1InputRef = useRef(null);
   const slot2InputRef = useRef(null);
   const progressTimerRef = useRef(null);
+
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 

@@ -12,7 +12,7 @@
   z-index: 1100;
   padding: 16px;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   animation: feedbackFadeIn 0.2s ease-out;
 }
 
