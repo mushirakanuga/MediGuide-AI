@@ -181,8 +181,15 @@ export function parseGeminiError(err) {
 
 export class GeminiService {
   constructor() {
-    // Modern supported model with active quota
+    // Modern supported model with active quota and ordered failover chain
     this.defaultModel = 'gemini-3.5-flash-lite';
+    this.fallbackModels = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-flash-lite-latest',
+      'gemini-flash-latest',
+      'gemini-3.5-flash',
+    ];
     this.quotaExhaustedUntil = null;
     this.quotaRetryFriendly = null;
   }
@@ -266,61 +273,73 @@ export class GeminiService {
   }
 
   /**
-   * Robust model call with quota awareness and safe 404 fallback
+   * Robust model call with quota awareness and multi-model failover
    * @private
    */
   async _generateContentWithFallback(ai, requestConfig) {
     this.checkQuotaCircuitBreaker();
     const requestedModel = this.getModelName();
+    const candidates = Array.from(
+      new Set([requestedModel, this.defaultModel, ...this.fallbackModels].filter(Boolean))
+    );
 
-    try {
-      return await ai.models.generateContent({
-        ...requestConfig,
-        model: requestedModel,
-      });
-    } catch (err) {
-      const parsedErr = parseGeminiError(err);
+    let lastParsedError = null;
+    let allQuotaExhausted = true;
 
-      // Quota exhausted: NEVER retry another model or loop. Lock circuit breaker and throw immediately.
-      if (parsedErr.errorType === 'QUOTA_EXHAUSTED') {
-        const lockoutMs = (parsedErr.retryAfterSeconds || 300) * 1000;
-        this.quotaExhaustedUntil = Date.now() + Math.min(lockoutMs, 24 * 3600 * 1000);
-        this.quotaRetryFriendly = parsedErr.retryAfterFriendly;
-        console.warn(`⚠️  Gemini quota limit reached (429 RESOURCE_EXHAUSTED). Retry: ${parsedErr.retryAfterFriendly}`);
-        throw parsedErr;
+    for (const model of candidates) {
+      try {
+        const response = await ai.models.generateContent({
+          ...requestConfig,
+          model,
+        });
+        response._modelUsed = model;
+        return response;
+      } catch (err) {
+        const parsedErr = parseGeminiError(err);
+        lastParsedError = parsedErr;
+
+        if (parsedErr.errorType === 'INVALID_API_KEY') {
+          throw parsedErr;
+        }
+
+        if (parsedErr.errorType !== 'QUOTA_EXHAUSTED') {
+          allQuotaExhausted = false;
+        }
+
+        console.warn(
+          `⚠️  Gemini model "${model}" failed (${parsedErr.statusCode} ${parsedErr.errorType}). Trying next fallback if available...`
+        );
       }
+    }
 
-      // If model not found and requestedModel is not the default, attempt fallback once
-      if (parsedErr.errorType === 'MODEL_NOT_FOUND' && requestedModel !== this.defaultModel) {
-        console.warn(`⚠️  Model "${requestedModel}" returned 404. Retrying with fallback model "${this.defaultModel}"...`);
-        try {
-          return await ai.models.generateContent({
-            ...requestConfig,
-            model: this.defaultModel,
-          });
-        } catch (fallbackErr) {
-          const parsedFallbackErr = parseGeminiError(fallbackErr);
-          if (parsedFallbackErr.errorType === 'QUOTA_EXHAUSTED') {
-            const lockoutMs = (parsedFallbackErr.retryAfterSeconds || 300) * 1000;
-            this.quotaExhaustedUntil = Date.now() + Math.min(lockoutMs, 24 * 3600 * 1000);
-            this.quotaRetryFriendly = parsedFallbackErr.retryAfterFriendly;
-          }
-          throw parsedFallbackErr;
+    // Brief single retry on primary/default model when transient 503 occurred across models
+    if (lastParsedError?.statusCode === 503 && !requestConfig._isRetry) {
+      await new Promise((resolve) => setTimeout(resolve, 750));
+      try {
+        const retryResponse = await ai.models.generateContent({
+          ...requestConfig,
+          model: requestedModel,
+        });
+        retryResponse._modelUsed = requestedModel;
+        return retryResponse;
+      } catch (retryErr) {
+        lastParsedError = parseGeminiError(retryErr);
+        if (lastParsedError.errorType !== 'QUOTA_EXHAUSTED') {
+          allQuotaExhausted = false;
         }
       }
-
-      // Transient 503 / network unavailable: retry once after 1000ms
-      if (parsedErr.statusCode === 503 && !requestConfig._isRetry) {
-        console.warn(`⚠️  Gemini returned transient 503. Retrying once in 1000ms...`);
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        return await this._generateContentWithFallback(ai, {
-          ...requestConfig,
-          _isRetry: true,
-        });
-      }
-
-      throw parsedErr;
     }
+
+    if (allQuotaExhausted && lastParsedError?.errorType === 'QUOTA_EXHAUSTED') {
+      const lockoutMs = (lastParsedError.retryAfterSeconds || 300) * 1000;
+      this.quotaExhaustedUntil = Date.now() + Math.min(lockoutMs, 24 * 3600 * 1000);
+      this.quotaRetryFriendly = lastParsedError.retryAfterFriendly;
+      console.warn(
+        `⚠️  All Gemini models hit quota limit (429 RESOURCE_EXHAUSTED). Retry: ${lastParsedError.retryAfterFriendly}`
+      );
+    }
+
+    throw lastParsedError;
   }
 
   /**
@@ -418,7 +437,7 @@ You MUST respond strictly with a valid JSON object matching this schema:
         values,
         unreadableOrMissing: Array.isArray(parsed.unreadableOrMissing) ? parsed.unreadableOrMissing : [],
         educationalExplanation: parsed.educationalExplanation || parsed.summary || 'Educational explanation generated.',
-        modelUsed: this.getModelName(),
+        modelUsed: response._modelUsed || this.getModelName(),
       };
     } catch (error) {
       const parsedErr = parseGeminiError(error);

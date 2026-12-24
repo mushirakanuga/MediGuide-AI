@@ -19,7 +19,7 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
   withCredentials: true, // MANDATORY: Sends & receives HttpOnly session cookies
-  timeout: 30000, // 30s general timeout
+  timeout: 60000, // 60s timeout for cold starts & multimodal report processing
 });
 
 // Request interceptor: attach bearer token from localStorage and handle FormData boundaries

@@ -490,9 +490,19 @@ export default function ReportDetailsModal({
     setChatError('');
 
     try {
-      const res = await api.post(`/reports/${currentReportId}/chat`, {
-        message: query,
-      });
+      let res;
+      try {
+        res = await api.post(`/reports/${currentReportId}/chat`, {
+          message: query,
+        });
+      } catch (firstErr) {
+        const isTransient = !firstErr.status || firstErr.status === 502 || firstErr.status === 503;
+        if (!isTransient) throw firstErr;
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        res = await api.post(`/reports/${currentReportId}/chat`, {
+          message: query,
+        });
+      }
 
       if (res.data?.chat?.messages) {
         setMessagesMap((prev) => ({
@@ -531,7 +541,7 @@ export default function ReportDetailsModal({
       } else if (err.status === 400) {
         setChatError(err.message || 'Please provide a valid question.');
       } else {
-        setChatError('The AI assistant is temporarily unavailable. Please try again in a few moments.');
+        setChatError(err.message || 'The AI assistant is temporarily unavailable. Please try again in a few moments.');
       }
     } finally {
       isSubmittingRef.current = false;
