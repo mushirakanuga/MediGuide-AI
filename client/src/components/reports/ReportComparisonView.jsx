@@ -47,16 +47,7 @@ export default function ReportComparisonView({
     return compareReports(report1, report2);
   }, [report1, report2]);
 
-  if (!comparison.success) {
-    return (
-      <div className="comparison-error-card">
-        <AlertCircle size={24} className="text-amber" />
-        <p>{comparison.error || 'Failed to compare reports.'}</p>
-      </div>
-    );
-  }
-
-  const { chronology, summary, rows, report1Metadata, report2Metadata } = comparison;
+  const rows = comparison.rows || [];
 
   // Filter rows
   const filteredRows = useMemo(() => {
@@ -78,6 +69,17 @@ export default function ReportComparisonView({
       (r) => r.status === 'matched' && (r.changeType === 'increased' || r.changeType === 'decreased')
     );
   }, [rows]);
+
+  if (!comparison.success) {
+    return (
+      <div className="comparison-error-card">
+        <AlertCircle size={24} className="text-amber" />
+        <p>{comparison.error || 'Failed to compare reports.'}</p>
+      </div>
+    );
+  }
+
+  const { chronology, summary, report1Metadata, report2Metadata } = comparison;
 
   const formatDate = (dateVal) => {
     if (!dateVal) return 'Date Unspecified';

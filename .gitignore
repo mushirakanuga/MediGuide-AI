@@ -42,6 +42,7 @@ server/uploads/
 # Build, test, and coverage output
 coverage/
 .nyc_output/
+.vercel
 
 # Additional logs
 yarn-debug.log*

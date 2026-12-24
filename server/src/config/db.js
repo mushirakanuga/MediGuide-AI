@@ -11,11 +11,21 @@
 
 import mongoose from 'mongoose';
 
+let cachedConnectPromise = null;
+
 /**
- * Connect to MongoDB Atlas via Mongoose
+ * Connect to MongoDB Atlas via Mongoose (caches in-flight connection for serverless reuse)
  * @returns {Promise<typeof mongoose>}
  */
 export const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
+  }
+
+  if (cachedConnectPromise) {
+    return cachedConnectPromise;
+  }
+
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
@@ -38,16 +48,21 @@ export const connectDB = async () => {
     retryReads: true,
   };
 
-  try {
-    const conn = await mongoose.connect(uri, options);
-    // Sanitize host display (strip any potential embedded auth or queries)
-    const host = conn.connection.host || 'Atlas Cluster';
-    console.log(`✅  [Database] Connected to MongoDB Atlas (${host} / DB: ${conn.connection.name})`);
-    return conn;
-  } catch (error) {
-    console.error(`❌  [Database] Connection failed: ${error.message}`);
-    throw error;
-  }
+  cachedConnectPromise = mongoose
+    .connect(uri, options)
+    .then((conn) => {
+      // Sanitize host display (strip any potential embedded auth or queries)
+      const host = conn.connection.host || 'Atlas Cluster';
+      console.log(`✅  [Database] Connected to MongoDB Atlas (${host} / DB: ${conn.connection.name})`);
+      return conn;
+    })
+    .catch((error) => {
+      cachedConnectPromise = null;
+      console.error(`❌  [Database] Connection failed: ${error.message}`);
+      throw error;
+    });
+
+  return cachedConnectPromise;
 };
 
 // ── Connection Event Listeners with Debounced Logging ──────────────────────────

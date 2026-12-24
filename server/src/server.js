@@ -23,6 +23,7 @@ dotenv.config(); // Fallback to process.cwd()
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
@@ -33,6 +34,16 @@ import feedbackRoutes from './routes/feedbackRoutes.js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Trust first proxy (required for express-rate-limit behind Vercel/Render reverse proxies)
+app.set('trust proxy', 1);
+
+const isDatabaseConfigured = () =>
+  Boolean(
+    process.env.MONGODB_URI &&
+      !process.env.MONGODB_URI.includes('<DB_USER>') &&
+      !process.env.MONGODB_URI.includes('<username>')
+  );
+
 // ── Middleware ────────────────────────────────────────────────────────────────
 
 // Allow requests from our React dev server with credentials for HttpOnly cookies.
@@ -40,6 +51,7 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   process.env.CLIENT_ORIGIN,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
 ].filter(Boolean);
 
 app.use(
@@ -62,6 +74,21 @@ app.use(cookieParser());
 
 // Parse JSON bodies (needed for POST / PUT requests)
 app.use(express.json());
+
+// Ensure MongoDB connection is established before API route handlers on serverless cold starts
+app.use('/api', async (req, _res, next) => {
+  if (req.path === '/health' || req.path === '/' || !isDatabaseConfigured()) {
+    return next();
+  }
+  if (mongoose.connection.readyState !== 1) {
+    try {
+      await connectDB();
+    } catch (err) {
+      console.error('❌  [Database] Request connection check failed:', err.message);
+    }
+  }
+  next();
+});
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 
@@ -144,11 +171,7 @@ app.use((err, _req, res, _next) => {
 
 // ── Start server & Database connection ─────────────────────────────────────────
 const startServer = async () => {
-  if (
-    process.env.MONGODB_URI &&
-    !process.env.MONGODB_URI.includes('<DB_USER>') &&
-    !process.env.MONGODB_URI.includes('<username>')
-  ) {
+  if (isDatabaseConfigured()) {
     try {
       await connectDB();
     } catch (err) {
@@ -158,11 +181,23 @@ const startServer = async () => {
     console.log('ℹ️  [Database] MONGODB_URI not configured in .env. Running server without database connection.');
   }
 
-  app.listen(PORT, () => {
+  app.listen(PORT, (err) => {
+    if (err) {
+      console.error(`❌  Failed to start MediGuide AI server on port ${PORT}:`, err.message);
+      process.exit(1);
+    }
     console.log(`✅  MediGuide AI server running on http://localhost:${PORT}`);
     console.log(`   Health check → http://localhost:${PORT}/api/health`);
     console.log(`   Environment  → ${process.env.NODE_ENV || 'development'}`);
   });
 };
 
-startServer();
+const isMainModule =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (!process.env.VERCEL && isMainModule) {
+  startServer();
+}
+
+export default app;
