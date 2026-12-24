@@ -162,7 +162,7 @@
 .dashboard-metrics-grid,
 .dashboard-stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
   margin-bottom: 2.25rem;
 }
@@ -694,7 +694,7 @@
 /* ── Reports Grid ────────────────────────────────────────────────────────── */
 .reports-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 1.5rem;
 }
 

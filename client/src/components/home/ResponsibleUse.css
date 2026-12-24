@@ -16,7 +16,7 @@
 
 .responsible-use__top {
   display: grid;
-  grid-template-columns: 1.25fr 0.9fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
   gap: 2.5rem;
   align-items: center;
   margin-bottom: 2.5rem;
@@ -71,7 +71,7 @@
 
 .responsible-use__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
@@ -124,12 +124,12 @@
 /* ── Responsive ────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .responsible-use__top {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
   }
 
   .responsible-use__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
 }

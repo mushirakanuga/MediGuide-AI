@@ -45,6 +45,8 @@ html {
 }
 
 body {
+  width: 100%;
+  max-width: 100%;
   font-family: var(--font-family-base);
   font-size: var(--font-size-base);
   font-weight: 500;
@@ -133,14 +135,21 @@ button {
 /* ── Container ───────────────────────────────────────────────────────────── */
 .container {
   width: 100%;
-  max-width: var(--container-max);
+  max-width: min(var(--container-max), 100%);
+  min-width: 0;
   margin-inline: auto;
   padding-inline: var(--container-padding);
 }
 
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1380px;
+  }
+}
+
 @media (max-width: 640px) {
   .container {
-    padding-inline: 1rem;
+    padding-inline: 0.95rem;
   }
 }
 

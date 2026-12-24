@@ -25,7 +25,7 @@
 /* ── 3 Steps Grid ────────────────────────────────────────────────────────── */
 .how-it-works__steps-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.85rem;
   position: relative;
 }
@@ -131,7 +131,7 @@
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 992px) {
   .how-it-works__steps-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     max-width: 580px;
     margin-inline: auto;
   }

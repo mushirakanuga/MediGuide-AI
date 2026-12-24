@@ -2,6 +2,8 @@
 
 .anatomy-workspace-container {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -14,6 +16,7 @@
   font-family: var(--font-family-base);
   position: relative;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 /* Header & Controls */
@@ -31,6 +34,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .workspace-badge {
@@ -79,18 +84,21 @@
 .workspace-mode-toggle {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
   background: #fcfafa;
   border: 1px solid var(--color-muted-line);
   border-radius: 9999px;
   padding: 4px;
+  max-width: 100%;
 }
 
 .mode-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 8px 18px;
+  padding: 8px 16px;
   border-radius: 9999px;
   border: 1px solid transparent;
   background: transparent;
@@ -98,6 +106,7 @@
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
+  max-width: 100%;
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -116,20 +125,27 @@
 /* Navigator Row */
 .workspace-navigator-row {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* Main 3D Stage & Intelligence Grid */
 .workspace-stage {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
   gap: 18px;
   min-height: 580px;
+  width: 100%;
+  min-width: 0;
 }
 
 .workspace-canvas-stage {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 100%;
   min-height: 560px;
   border-radius: 24px;
@@ -140,6 +156,8 @@
 .workspace-intel-dock {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .workspace-intel-dock .anatomy-intel-panel {
@@ -191,7 +209,7 @@
 
 .anatomy-workspace-container.compact-layout .workspace-stage {
   min-height: 480px;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .anatomy-workspace-container.compact-layout .workspace-canvas-stage {
@@ -205,7 +223,7 @@
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
   .workspace-stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .workspace-canvas-stage {
@@ -251,7 +269,7 @@
 
   .workspace-stage {
     min-height: auto;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 

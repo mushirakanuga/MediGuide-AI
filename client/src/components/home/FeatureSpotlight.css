@@ -19,7 +19,7 @@
 
 .features-spotlight__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-6);
 }
 
@@ -109,7 +109,7 @@
 
 @media (max-width: 960px) {
   .features-spotlight__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
 
